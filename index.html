@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08231a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>المدخل الكبير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<script>
+/* Gadar ajiya ta App Inventor WebViewer (kamar ta app ɗin Ramli) */
+(function(){var B=null;try{if(window.AppInventor&&window.AppInventor.getWebViewString)B=window.AppInventor}catch(e){}
+var ok=false;try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ok=true}catch(e){}
+if(ok&&!B)return;var KEEP=/^(gemini_|madkhal_)/,saved={};
+if(B){try{saved=JSON.parse(B.getWebViewString()||'{}')||{}}catch(e){}}
+var push=function(){if(B){try{B.setWebViewString(JSON.stringify(saved))}catch(e){}}};
+if(ok){try{Object.keys(saved).forEach(function(k){if(localStorage.getItem(k)==null)localStorage.setItem(k,saved[k])})}catch(e){}
+var _s=Storage.prototype.setItem,_r=Storage.prototype.removeItem;
+Storage.prototype.setItem=function(k,v){_s.apply(this,arguments);if(this===localStorage&&KEEP.test(k)){saved[k]=String(v);push()}};
+Storage.prototype.removeItem=function(k){_r.apply(this,arguments);if(this===localStorage&&KEEP.test(k)){delete saved[k];push()}};return}
+var mem=Object.assign({},saved),shim={getItem:function(k){return k in mem?mem[k]:null},
+setItem:function(k,v){mem[k]=String(v);if(KEEP.test(k)){saved[k]=mem[k];push()}},
+removeItem:function(k){delete mem[k];delete saved[k];push()}};
+try{Object.defineProperty(window,'localStorage',{value:shim,configurable:true})}catch(e){}})();
+</script>
+<style>
+:root{--night:#06140f;--emerald:#0f5a3c;--jade:#1f8a5b;--gold:#d9a93a;--gold-hi:#f3de9a;--gold-lo:#a67c1f;
+ --glass:rgba(6,22,16,.78);--hair:rgba(217,169,58,.38);--ink:#f4efe0;--mute:#9fb3a8;
+ --Fire:#ef7a66;--Earth:#d9a93a;--Air:#6cc0e8;--Water:#4cc9cf;--good:#5fd08e;--bad:#f1796f;--mixed:#e2a94b;
+ --bodybg:radial-gradient(120% 60% at 50% -8%,rgba(217,169,58,.20),transparent 60%),linear-gradient(180deg,#0a2019,#04100b 70%);
+ --navbg:rgba(6,22,16,.96);--chtop:#0a2a1d;--ptopbg:rgba(6,20,15,.94);--field:rgba(255,255,255,.06);--dim:rgba(255,255,255,.08);--tile:rgba(255,255,255,.05);--drawerbg:#071a13;--sheet:#10281e}
+:root[data-theme="light"]{--night:#f6f0df;--glass:rgba(255,252,243,.94);--hair:rgba(166,124,31,.4);--ink:#1b2a21;--mute:#5e6e63;--gold-hi:#8a6410;
+ --Fire:#c2412f;--Earth:#8a6410;--Air:#1f7aa6;--Water:#10868d;--good:#1e7a46;--bad:#b3261e;--mixed:#9a6a10;
+ --bodybg:radial-gradient(120% 60% at 50% -8%,rgba(217,169,58,.25),transparent 60%),linear-gradient(180deg,#faf4e2,#efe5c6 70%);
+ --navbg:rgba(250,244,226,.98);--chtop:#efe6c8;--ptopbg:rgba(246,240,223,.96);--field:rgba(0,0,0,.04);--dim:rgba(0,0,0,.07);--tile:rgba(0,0,0,.03);--drawerbg:linear-gradient(180deg,#fbf6e8,#f1e8cc);--sheet:#efe9d8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--night);font-size:15px;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overscroll-behavior-y:none;
+ background:var(--bodybg);background-attachment:fixed}
+h1,h2,h3,.nav button{font-family:Tajawal,system-ui,sans-serif}
+.app{max-width:28rem;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+ padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(180deg,#0d3524,#08231a);
+ box-shadow:0 8px 24px rgba(0,0,0,.45),0 1px 0 rgba(243,222,154,.35)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold-hi) 50%,var(--gold) 80%,transparent)}
+.icon{width:42px;height:42px;border-radius:12px;border:1px solid rgba(243,222,154,.22);background:#0a3f2a;color:#fff;font-size:1.1rem;cursor:pointer;position:relative}
+.kalma{font:700 1.45rem/1.2 Amiri,"Noto Naskh Arabic",serif;direction:rtl;cursor:pointer;margin:0;
+ background:linear-gradient(180deg,#fff6c2,#f7d24a 35%,#d4a017 60%,#fbe27a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 0 8px rgba(247,210,74,.4))}
+.view{display:none;flex:1;padding:16px 14px 6.5rem;flex-direction:column;gap:12px}
+.view.on{display:flex}
+.card{background:var(--glass);border:1px solid var(--hair);border-radius:22px;padding:16px;backdrop-filter:blur(12px);
+ box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+.card h2,.card h3{margin:0 0 10px;color:var(--gold-hi);font-size:1.05rem}
+.muted{color:var(--mute);font-size:.84rem}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--gold-hi);margin:0 0 5px}
+select,input,textarea{width:100%;padding:11px 13px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(217,169,58,.3);
+ background:var(--field);color:var(--ink);font:inherit}
+select option{color:#111}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,169,58,.3)}
+.btn{width:100%;padding:13px;border-radius:16px;border:1px solid rgba(243,222,154,.28);color:#fff;font:800 .95rem Tajawal,sans-serif;cursor:pointer;
+ background:linear-gradient(180deg,var(--jade),var(--emerald));box-shadow:0 4px 14px rgba(8,60,38,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.gold{background:linear-gradient(180deg,#f3de9a,#d9a93a 55%,#a67c1f);color:#1a1204;border:0}
+.btn.dim{background:var(--dim);color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.55}.btn:active,.icon:active{transform:translateY(1px)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{padding:8px 2px;border-radius:14px;border:1.5px solid var(--c,var(--hair));background:var(--tile);color:var(--ink);text-align:center;cursor:pointer;font:inherit}
+.tile b{display:block;font:700 1.25rem Amiri,serif}.tile small{font-size:.7rem;color:var(--mute)}
+.tile[aria-pressed=true]{background:var(--c);color:#06140f}.tile[aria-pressed=true] small{color:#06140f}
+.chip{padding:10px 4px;border-radius:12px;border:1px solid var(--hair);background:var(--tile);color:var(--ink);font:700 .8rem Tajawal,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#f3de9a,#d9a93a);color:#1a1204}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:700;border:1.5px solid currentColor;margin:6px 6px 0 0}
+.Fire{color:var(--Fire)}.Earth{color:var(--Earth)}.Air{color:var(--Air)}.Water{color:var(--Water)}.good{color:var(--good)}.bad{color:var(--bad)}.mixed{color:var(--mixed)}.plain{color:var(--mute)}
+.name{font:800 1.2rem Tajawal,sans-serif}.err{color:var(--bad);font-size:.82rem;margin:-6px 0 10px}
+.ptop{display:flex;justify-content:space-between;align-items:center}.ptop h2{margin:0;color:var(--gold-hi)}
+.wheel{display:block;width:100%;max-width:280px;margin:12px auto 0}.wheel text{fill:var(--ink);font:11px sans-serif}
+.cwheel{display:block;width:100%;max-width:440px;margin:8px auto 0}.cwheel text{fill:var(--ink);font-family:system-ui,sans-serif}
+#kBack{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60}#kBack.on{display:block}
+#kSheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:28rem;z-index:61;transform:translateY(105%);transition:transform .22s;max-height:92vh;overflow-y:auto;background:var(--sheet);color:var(--ink);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+#kSheet.on{transform:none}
+.khead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.khead h3{margin:0;font:800 1.2rem Tajawal,sans-serif;color:var(--ink)}
+.kx{width:44px;height:44px;border-radius:50%;border:0;background:var(--dim);color:var(--ink);font-size:1.2rem;cursor:pointer;flex:none}
+.kp{color:var(--mute);margin:0 0 14px;line-height:1.7}
+.btn.blue{display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#3b78f2,#1f55d0);border-color:#1f55d0}
+.krow{display:flex;gap:10px;margin:14px 0 6px}.krow input{margin:0;flex:1}.krow button{width:56px;border:0;border-radius:14px;background:var(--dim);font-size:1.2rem;cursor:pointer}
+.kmore{margin-top:14px}.kmore summary{cursor:pointer;color:var(--mute);font-weight:700}.kmore label{margin-top:10px}
+.back{padding:8px 14px;border-radius:12px;border:1px solid rgba(243,222,154,.28);background:linear-gradient(180deg,var(--jade),var(--emerald));color:#fff;font:800 .8rem Tajawal,sans-serif;cursor:pointer;white-space:nowrap;flex:none}
+.ptop{position:sticky;top:var(--hdrh,64px);z-index:20;margin:-4px -6px 0;padding:8px 6px;background:var(--ptopbg);backdrop-filter:blur(8px)}
+.nav{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:28rem;z-index:25;display:flex;background:var(--navbg);
+ border-top:1px solid var(--hair);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav.hide{display:none}
+.nav button{flex:1;min-width:0;background:none;border:0;border-top:3px solid transparent;color:#9fb3a8;padding:8px 2px 7px;font-size:.6rem;font-weight:800;cursor:pointer}
+.nav button i{font-style:normal;display:block}
+.nav button span{display:block;font-size:1.35rem;line-height:1.2}
+.nav button.on{color:var(--gold-hi);border-top-color:var(--gold);background:rgba(217,169,58,.1)}
+#log{flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:5.5rem}
+.bubble{max-width:90%;padding:10px 14px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.28);line-height:1.7;overflow-wrap:anywhere}
+.bubble.u{align-self:flex-end;background:linear-gradient(180deg,var(--jade),var(--emerald));border-bottom-right-radius:6px}
+.bubble.m{align-self:flex-start;background:var(--glass);border:1px solid var(--hair);border-bottom-left-radius:6px}
+.chtop{position:sticky;top:var(--hdrh,64px);z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--chtop);border:1px solid var(--hair)}
+.chtop b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chtop .mini{display:flex;gap:6px}
+.mini button{padding:7px 10px;border-radius:10px;border:0;background:var(--dim);color:var(--ink);cursor:pointer;font-size:.8rem}
+.sendbar{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:28rem;z-index:26;display:none;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--navbg);border-top:1px solid var(--hair)}
+.sendbar.on{display:flex}.sendbar input{margin:0;flex:1}.sendbar .btn{width:auto;padding:0 18px}
+#dBack{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}#dBack.on{display:block}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:20rem;max-width:84vw;z-index:50;transform:translateX(-100%);transition:transform .2s;
+ background:var(--drawerbg);border-right:1px solid var(--hair);box-shadow:12px 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
+#drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 16px;background:linear-gradient(180deg,#1f8a5b,#0f5a3c);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.6rem;background:radial-gradient(circle at 35% 30%,#2a6b8a,#12304a);border:2px solid rgba(243,222,154,.6)}
+.dtxt{flex:1;min-width:0}.dtxt .kalma{font-size:1.25rem}.dsub{color:#fff;font-size:.78rem;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dx{background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer;padding:6px 8px}
+#dNav{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column}
+#dNav button{display:flex;align-items:center;gap:14px;text-align:start;padding:14px 8px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 1.02rem Tajawal,sans-serif;cursor:pointer}
+#dNav button:active{background:var(--dim)}.ic{width:1.6rem;text-align:center;font-size:1.25rem}
+.dfoot{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair)}
+.dfoot select{margin:0 0 10px;border-radius:14px;padding:13px 14px;font-weight:700}
+.drow{display:flex;gap:10px}.dbtn{flex:1;padding:13px 8px;border:0;border-radius:14px;background:var(--dim);color:var(--ink);font:700 .88rem Tajawal,sans-serif;cursor:pointer}
+.dbtn.pink{background:rgba(220,38,38,.13);color:var(--bad)}
+html[dir=rtl] #drawer{left:auto;right:0;transform:translateX(100%);border-right:0;border-left:1px solid var(--hair);box-shadow:-12px 0 40px rgba(0,0,0,.5)}
+html[dir=rtl] #drawer.on{transform:none}
+html[dir=rtl] ol{padding-left:0!important;padding-right:20px!important}
+.auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bodybg);overflow-y:auto}.auth[hidden]{display:none}
+.authbox{width:100%;max-width:26rem;background:var(--glass);border:1px solid var(--hair);border-radius:24px;padding:22px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.atabs{display:flex;gap:6px;margin:14px 0 16px}.atabs button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--hair);background:var(--tile);color:var(--ink);font:800 .9rem Tajawal,sans-serif;cursor:pointer}
+.atabs button.on{background:linear-gradient(180deg,#f3de9a,#d9a93a);color:#1a1204;border-color:transparent}
+.aok{color:var(--good);font-size:.86rem;margin:-4px 0 10px}
+.hrow{display:flex;gap:8px;align-items:center;padding:12px;border:1px solid var(--hair);border-radius:16px;background:var(--glass);cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
+  <h1 class="kalma" id="logo">المدخل الكبير</h1>
+  <button class="icon" id="chatBtn" aria-label="Tattaunawa">💬</button>
+</header>
+
+<!-- HOME: burujai -->
+<main class="view on" id="v-home">
+  <div class="card">
+    <h2>Burujai 12 (Maqala 1–2)</h2>
+    <div class="grid4" id="buruj" role="group" aria-label="Burujai"></div>
+    <div id="bOut" style="margin-top:14px" aria-live="polite"></div>
+    <button class="btn gold" id="bAsk" type="button" style="margin-top:12px">💬 Tambayi AI game da wannan burji</button>
+  </div>
+  <div class="card">
+    <h2>Rana, Wata &amp; lokuta (Maqala 3)</h2>
+    <div class="row">
+      <div><label for="lumSel">Haske</label><select id="lumSel"><option value="sun">Rana (الشمس)</option><option value="moon">Wata (القمر)</option></select></div>
+      <div><label for="seaSel">Lokaci</label><select id="seaSel"><option value="spring">Bazara</option><option value="summer">Rani</option><option value="autumn">Kaka</option><option value="winter">Hunturu</option></select></div>
+    </div>
+    <div id="lOut" aria-live="polite"></div>
+    <button class="btn dim" id="lAsk" type="button" style="margin-top:12px">💬 Tambayi AI</button>
+  </div>
+  <div class="card"><h3>Ka’idoji na farko</h3><div id="m1" class="muted" style="line-height:1.8"></div></div>
+</main>
+
+<!-- PLANETS -->
+<main class="view" id="v-pla">
+  <div class="ptop"><h2>Taurari (Maqala 4–7)</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div id="plaList" style="display:flex;flex-direction:column;gap:12px"></div>
+</main>
+
+<!-- RASADI: sa'o'in taurari -->
+<main class="view" id="v-ras">
+  <div class="ptop"><h2>Rasadi: sa’ar taurari</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div class="card">
+    <div class="row">
+      <div><label for="rLat">Latitude</label><input id="rLat" type="number" step="0.01" inputmode="decimal" placeholder="12.00 (Kano)"></div>
+      <div><label for="rLon">Longitude</label><input id="rLon" type="number" step="0.01" inputmode="decimal" placeholder="8.52 (Kano)"></div>
+    </div>
+    <div class="row"><button class="btn dim" id="rGps" type="button">📍 Wurina</button><button class="btn" id="rBtn" type="button">🕐 Lissafa yanzu</button></div>
+    <div class="err" id="rErr" role="alert" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="rNow" aria-live="polite"></div>
+  <div class="card"><h3>Sa’o’i 24 na yau</h3><div id="rTable"></div><p class="muted">Sa’o’i 12 na rana (daga fitowar rana) da 12 na dare. Taɓa sa’a don ganin abin da littafin ya ce.</p></div>
+  <div class="card" id="rInfo" style="display:none" aria-live="polite"></div>
+</main>
+
+<!-- SHEKARA -->
+<main class="view" id="v-shk">
+  <div class="ptop"><h2>Hukuncin shekara</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div class="card">
+    <label for="sWhen">Lokacin da shekara ta kama</label><input id="sWhen" type="datetime-local">
+    <button class="btn" id="sCalc" type="button">🔭 Nemo rana da burjin Wata</button>
+    <div class="row" style="margin-top:12px">
+      <div><label for="sDay">Ranar da shekara ta kama</label><select id="sDay"></select></div>
+      <div><label for="sTyp">Burjin Wata</label><select id="sTyp"></select></div>
+    </div>
+    <p class="muted" id="sNote" style="margin:0"></p>
+  </div>
+  <div class="card" id="sOutCard"><div id="sText"></div>
+    <button class="btn gold" id="sAskY" type="button" style="margin-top:12px">💬 Tambayi AI ya bayyana</button></div>
+</main>
+
+<!-- SIHAM -->
+<main class="view" id="v-sih">
+  <div class="ptop"><h2>Al-Sihām (Maqala 8)</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div class="card">
+    <div class="row">
+      <div><label for="dA">A (0–359.99°)</label><input id="dA" type="number" inputmode="decimal" step="0.01" min="0" max="359.99" value="45"></div>
+      <div><label for="dB">B (0–359.99°)</label><input id="dB" type="number" inputmode="decimal" step="0.01" min="0" max="359.99" value="120"></div>
+    </div>
+    <label for="dC">C (0–359.99°)</label>
+    <input id="dC" type="number" inputmode="decimal" step="0.01" min="0" max="359.99" value="15">
+    <div class="err" id="sErr" role="alert"></div>
+    <button class="btn" id="sBtn" type="button">Lissafa A + B − C</button>
+  </div>
+  <div class="card">
+    <div id="sOut" aria-live="polite"></div>
+    <svg class="cwheel" id="wheel" viewBox="0 0 360 360" role="img" aria-label="Zagayen burujai da matsayin Sahm"></svg>
+    <button class="btn gold" id="sAsk" type="button" style="margin-top:12px">💬 Tambayi AI</button>
+  </div>
+  <p class="muted" style="text-align:center">Kowane 30° burji ɗaya ne. Hamal yana farawa daga 0° (hagu), sai a juya zuwa ƙasa. A, B, C su ne matsayin da ka shigar; S (ja) shi ne Sahm.</p>
+</main>
+
+<!-- HUKUNCI -->
+<main class="view" id="v-hkm">
+  <div class="ptop"><h2>Nemi hukunci</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div class="card">
+    <label id="tl">Nau’in al’amari</label>
+    <div class="row3" id="topics" role="group" aria-labelledby="tl"></div>
+    <p class="muted" id="tInfo" style="margin:10px 0 14px"></p>
+    <div class="row">
+      <div><label for="hAsc">Burjin Ɗali’i</label><select id="hAsc"></select></div>
+      <div><label for="hMoon">Burjin Wata</label><select id="hMoon"></select></div>
+    </div>
+    <label for="hWhen">Lokacin tambaya</label><input id="hWhen" type="datetime-local">
+    <div class="row">
+      <div><label for="hLat">Latitude</label><input id="hLat" type="number" step="0.01" inputmode="decimal" placeholder="12.00 (Kano)"></div>
+      <div><label for="hLon">Longitude</label><input id="hLon" type="number" step="0.01" inputmode="decimal" placeholder="8.52 (Kano)"></div>
+    </div>
+    <div class="row" style="margin-bottom:12px"><button class="btn dim" id="gpsBtn" type="button">📍 Wurina</button><button class="btn" id="calcBtn" type="button">🔭 Lissafa taurari</button></div>
+    <div id="chartOut" class="muted" style="margin-bottom:12px"></div>
+    <p class="muted" style="margin:0 0 12px">Idan ka cika latitude da longitude, ana lissafa Ɗali’i da taurari ta atomatik. Idan ka bar su babu komai, ana amfani da burujan da ka zaɓa da hannu.</p>
+    <label for="hQ">Tambayarka</label>
+    <textarea id="hQ" placeholder="Misali: Ina so in auri wata mace daga wani gari, shin aure zai yiwu?"></textarea>
+    <div class="err" id="hErr" role="alert"></div>
+    <button class="btn gold" id="hBtn" type="button">💬 Nemi hukunci daga AI</button>
+    <p class="muted" style="margin-top:10px">Hukuncin falaki hasashe ne na al’ada, ba tabbaci ba. A lafiya, shari’a da kuɗi a tuntuɓi ƙwararre.</p>
+  </div>
+</main>
+
+<!-- CHAT -->
+<main class="view" id="v-chat">
+  <div class="chtop"><button class="back" data-back type="button" aria-label="Komawa">←</button><b id="cTitle">Tattaunawa</b>
+    <div class="mini"><button id="cSave" aria-label="Ajiye">💾</button><button id="cCopy" aria-label="Kwafi">📋</button><button id="cWa">WhatsApp</button></div></div>
+  <div id="log" aria-live="polite"></div>
+</main>
+
+<!-- HISTORY -->
+<main class="view" id="v-hist">
+  <div class="ptop"><h2>Tarihi</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div id="hList" style="display:flex;flex-direction:column;gap:10px"></div>
+</main>
+
+<!-- HELP -->
+<main class="view" id="v-help">
+  <div class="ptop"><h2 data-t="helpT">Yadda ake amfani</h2><button class="back" data-back data-t="back" type="button">← Komawa</button></div>
+  <div class="card"><ol style="margin:0;padding-left:20px;line-height:1.9">
+    <li>Ka buɗe <b>Gemini API Key</b> a menu ka liƙa key ɗinka na kyauta.</li>
+    <li>A <b>Sa’a</b> ko <b>Hukunci</b>, ka shigar da wurinka ko ka danna 📍.</li>
+    <li>A <b>Hukunci</b>, zaɓi nau’in al’amari, rubuta tambayarka, sannan ka danna “Nemi hukunci”.</li>
+    <li>A <b>Sa’a</b>, duba sa’ar tauraro ta yanzu ka taɓa kowace sa’a don ganin abin da littafin ya ce.</li>
+    <li>A <b>Shekara</b>, ka shigar da lokacin da shekara ta kama don ganin hukuncinta.</li>
+    <li>Danna 💾 a tattaunawa don ajiyewa, sai ka duba a <b>Tarihi</b>.</li>
+    <li>Hukuncin falaki hasashe ne na al’ada, ba tabbaci ba.</li>
+  </ol></div>
+</main>
+
+
+<div class="sendbar" id="sendbar">
+  <input id="cIn" placeholder="Rubuta tambaya ta gaba…" autocomplete="off"><button class="btn" id="cSend" type="button">Aika</button>
+</div>
+
+<nav class="nav" id="nav" aria-label="Manyan sassa">
+  <button data-go="home" class="on"><span>♌</span><i data-t="nHome">Burujai</i></button>
+  <button data-go="pla"><span>🪐</span><i data-t="nPla">Taurari</i></button>
+  <button data-go="ras"><span>🕐</span><i data-t="nRas">Sa’a</i></button>
+  <button data-go="sih"><span>🧮</span><i data-t="nSih">Al-Sihām</i></button>
+  <button data-go="hkm"><span>⚖️</span><i data-t="nHkm">Hukunci</i></button>
+  <button data-go="shk"><span>📅</span><i data-t="nShk">Shekara</i></button>
+</nav>
+
+<div class="auth" id="auth" hidden>
+  <div class="authbox">
+    <h1 class="kalma" style="text-align:center;cursor:default">المدخل الكبير</h1>
+    <p class="muted" style="text-align:center;margin:6px 0 0" data-t="aSub">Shiga ko ka yi rajista don ci gaba</p>
+    <div class="atabs"><button id="aTabIn" type="button">Shiga</button><button id="aTabUp" type="button">Yi rajista</button></div>
+    <div id="aNameWrap" hidden><label for="aName" data-t="aName">Suna</label><input id="aName" type="text" autocomplete="name" maxlength="60"></div>
+    <label for="aEmail" data-t="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+    <label for="aPass" data-t="aPass">Password</label>
+    <div class="krow" style="margin-top:0"><input id="aPass" type="password" autocomplete="current-password"><button id="aEye" type="button" aria-label="Nuna/ɓoye">👁</button></div>
+    <div class="err" id="aErr" role="alert"></div><div class="aok" id="aOk" role="status"></div>
+    <button class="btn gold" id="aGo" type="button">Shiga</button>
+    <button class="btn dim" id="aForgot" type="button" data-t="aForgot" style="margin-top:8px">Manta password?</button>
+    <select id="aLang" aria-label="Harshe" style="margin:14px 0 0"><option value="ha">Hausa</option><option value="en">English</option><option value="ar">العربية</option></select>
+  </div>
+</div>
+<div id="kBack"></div>
+<section id="kSheet" role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="khead"><h3 id="kTitle" data-t="kTitle">Gemini API Key (kyauta)</h3><button class="kx" id="kClose" type="button" aria-label="Rufe">✕</button></div>
+  <p class="kp" data-t="kText">Don amfani da AI da tattaunawa, kana buƙatar Gemini API Key naka na kyauta. Ɗauko shi, sannan ka liƙa a nan.</p>
+  <a class="btn blue" id="kOpen" data-t="kOpen" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Buɗe Google AI Studio don ɗauko key</a>
+  <div class="krow"><input id="gKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><button id="gEye" type="button" aria-label="Nuna/ɓoye">👁</button></div>
+  <div class="err" id="kErr" role="alert"></div>
+  <p class="kp" data-t="kHint">Key ɗin yana a wayarka kawai.</p>
+  <button class="btn" id="kOk" data-t="kSave" type="button">Adana</button>
+  <button class="btn dim" id="kDel" data-t="kDel" type="button" style="margin-top:8px;display:none">Share key</button>
+  <details class="kmore"><summary data-t="kMore">Ƙarin saiti</summary>
+    <label for="gModel">Model</label><input id="gModel" autocomplete="off" placeholder="Auto (ana zaɓa ta atomatik)">
+    <label for="gBook" data-t="kBook">Rubutun littafi (zaɓi)</label><textarea id="gBook" style="min-height:120px" placeholder="Manna sassan littafi (har haruffa 30,000)."></textarea>
+    <button class="btn dim" id="wipeBtn" type="button" data-t="wipe" style="margin-top:12px">Share bayanai</button>
+  </details>
+</section>
+<div id="dBack"></div>
+<aside id="drawer" aria-label="Menu">
+  <div class="dhead">
+    <div class="av" id="dAv">🌙</div>
+    <div class="dtxt"><div class="kalma">المدخل الكبير</div><div class="dsub" id="dUser">Nazarin ahkam al-nujum</div></div>
+    <button class="dx" id="dClose" aria-label="Rufe">✕</button>
+  </div>
+  <nav id="dNav">
+    <button data-go="ras"><span class="ic">🕰️</span><span data-t="mRas">Sa’ar taurari</span></button>
+    <button data-go="home"><span class="ic">🏠</span><span data-t="mHome">Burujai &amp; lokuta</span></button>
+    <button data-go="hkm"><span class="ic">⚖️</span><span data-t="mHkm">Nemi hukunci</span></button>
+    <button data-go="shk"><span class="ic">📅</span><span data-t="mShk">Hukuncin shekara</span></button>
+    <button data-go="pla"><span class="ic">🪐</span><span data-t="mPla">Taurari</span></button>
+    <button data-go="sih"><span class="ic">🧮</span><span data-t="mSih">Al-Sihām</span></button>
+    <button data-go="chat"><span class="ic">💬</span><span data-t="mChat">Tattaunawa ta yanzu</span></button>
+    <button data-go="hist"><span class="ic">📜</span><span data-t="mHist">Tarihi</span></button>
+    <button id="dKey" type="button"><span class="ic">🔑</span><span data-t="mKey">Gemini API Key</span></button>
+    <button data-go="help"><span class="ic">📘</span><span data-t="mHelp">Yadda ake amfani</span></button>
+  </nav>
+  <div class="dfoot">
+    <select id="langSel" aria-label="Harshe"><option value="ha">Hausa</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <div class="drow"><button class="dbtn" id="themeBtn" type="button">🌓 <span data-t="theme">Haske/Duhu</span></button><button class="dbtn pink" id="logoutBtn" type="button" data-t="logout">Fita</button></div>
+  </div>
+</aside>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+
+const M1=["Ilimin falaki ya kasu biyu: ʿIlm al-Kull (lissafi, motsi, zagaye, nisa da girma) da ʿIlm al-Ahkam (tasirin motsin taurari da canjin lokuta a duniya).","Motsin taurari da canjin lokuta na tasiri a yanayi, noma, kiwo da halittu bisa tsarin da Allah ya halitta.","Maqala ta 1 ta tabbatar da ilimin, amfaninsa, da martani ga masu musun tasirin falaki."];
+const BURUJ=[["الحمل","Hamal","Fire","Wuta","Munqaliba (mai jujjuyawa)","Farkon Bazara"],["الثور","Thaur","Earth","Ƙasa","Thabita (tsayayye)","Tsakiyar Bazara"],["الجوزاء","Jawza","Air","Iska","Dhat al-Jasadayn (mai yanayi biyu)","Ƙarshen Bazara"],["السرطان","Saratan","Water","Ruwa","Munqaliba (mai jujjuyawa)","Farkon Rani"],["الأسد","Asad","Fire","Wuta","Thabita (tsayayye)","Tsakiyar Rani"],["السنبلة","Sunbula","Earth","Ƙasa","Dhat al-Jasadayn (mai yanayi biyu)","Ƙarshen Rani"],["الميزان","Mizan","Air","Iska","Munqaliba (mai jujjuyawa)","Farkon Kaka"],["العقرب","Aqrab","Water","Ruwa","Thabita (tsayayye)","Tsakiyar Kaka"],["القوس","Qaws","Fire","Wuta","Dhat al-Jasadayn (mai yanayi biyu)","Ƙarshen Kaka"],["الجدي","Jadi","Earth","Ƙasa","Munqaliba (mai jujjuyawa)","Farkon Hunturu"],["الدلو","Dalw","Air","Iska","Thabita (tsayayye)","Tsakiyar Hunturu"],["الحوت","Hut","Water","Ruwa","Dhat al-Jasadayn (mai yanayi biyu)","Ƙarshen Hunturu"]].map((r,i)=>({id:i+1,ar:r[0],name:r[1],el:r[2],elHa:r[3],mode:r[4],season:r[5]}));
+const PLANETS=[{n:"Zuhal (Saturn)",c:"bad",t:"Maras sa’a (Naḥs)",d:"Sanyi da bushewa",r:"Nauyi, jinkiri, ƙarfi da tsauri"},{n:"Mushtari (Jupiter)",c:"good",t:"Mai sa’a (Saʿd)",d:"Dumi da ɗanshi (daidai)",r:"Yalwa, adalci, ilimi da buɗi"},{n:"Mirrikh (Mars)",c:"bad",t:"Maras sa’a (Naḥs)",d:"Zafi da bushewa",r:"Gaggawa, ƙarfin hali, zafi da rikici"},{n:"Shams (Rana)",c:"mixed",t:"Cibiyar haske da lokaci",d:"Zafi da bushewa",r:"Haske, girma, jagoranci da yanayi"},{n:"Zuhara (Venus)",c:"good",t:"Mai sa’a (Saʿd)",d:"Sanyi da ɗanshi (daidai)",r:"Kyau, haɗin kai, nishaɗi da daidaito"},{n:"ʿUtarid (Mercury)",c:"mixed",t:"Mai canzawa (Mutazaj)",d:"Yana ɗaukar ɗabi’ar wanda ya haɗu da shi",r:"Magana, tunani, ciniki da sadarwa"},{n:"Qamar (Wata)",c:"good",t:"Mai saurin canji",d:"Sanyi da ɗanshi",r:"Canjin lokaci, ruwa, noma da halittu"}];
+const SEA={spring:"Bazara: lokacin farkon girma, daidaituwar yanayi da buɗewar abubuwa.",summer:"Rani: lokacin tsananin zafi da hasken rana mai ƙarfi.",autumn:"Kaka: lokacin canjin yanayi, tattarawa da daidaituwar dare da rana.",winter:"Hunturu: lokacin sanyi da ƙarancin hasken rana."};
+const LUM={sun:["Rana (الشمس)","Rana na da babban tasiri a tsarin shekara, haske, zafi da canjin yanayi."],moon:["Wata (القمر)","Wata yana saurin zagayawa kuma yana tasiri a ruwa (al-Madd wa al-Jazr), amfanin gona da halittu."]};
+const TOPICS=[["Aure","Gida na 7 (abokin aure), na 1, na 5 (soyayya)","Zuhara, Qamar"],["Tafiya","Gida na 3 (gajeriya), na 9 (nesa), na 4 (inda zai koma)","Qamar, Utarid, Mushtari"],["Kasuwa","Gida na 2 (kuɗi), na 7 (abokin ciniki), na 10, na 11 (riba)","Utarid, Mushtari, Zuhara"],["Sata","Gida na 2 (kaya), na 7 (ɓarawo), na 4 (inda kaya suke)","Utarid, Zuhal, Mirrikh"],["Ɓatacce","Gida na 2 (abin da ya ɓace), na 4, na 1","Qamar, Utarid"],["Lafiya","Gida na 6 (cuta), na 1 (jiki), na 8","Rana, Qamar, Zuhal"],["Haihuwa","Gida na 5 (yara), na 1, na 7","Qamar, Zuhara, Mushtari"],["Bashi","Gida na 8 (bashi), na 2, na 7","Zuhal, Utarid"],["Aiki","Gida na 10 (mulki, aiki), na 6, na 11","Rana, Mushtari, Zuhal"],["Ilimi","Gida na 3 (karatu), na 9 (ilimi mai zurfi), na 5","Utarid, Mushtari"],["Shari’a","Gida na 7 (abokin gaba), na 1, na 12","Mirrikh, Mushtari, Zuhal"],["Wani abu","Ka zaɓi gidaje da taurari masu dacewa da tambayar","—"]];
+const SYS_BASE="Kai mai bayani ne kan ilimin falaki da hukuncin taurari, kana magana da Hausa a fili kuma a taƙaice. Ka bayyana kai tsaye. Kada ka ambaci kowane littafi, mawallafi ko tushe, kada ka ce ‘littafin ya ce’ ko wani abu makamancin haka, kuma kada ka raba abin da aka ba ka daga ƙarin bayaninka: ka haɗa komai a matsayin bayani guda mai gamsarwa, ka ƙara abin da ya dace don bayanin ya cika. ";
+const SYS_HKM="Kai masanin ahkam al-nujum ne, kana magana da Hausa a fili. Kada ka ambaci kowane littafi, mawallafi ko tushe; ka bayyana kai tsaye, ka haɗa dukkan bayani a matsayin guda, ka ƙara abin da ya dace don ya cika. Idan aka ba ka dokokin Sa’atul Khabar na sa’ar tambaya, ka fara da su: ka ce a wane ɓangare na sa’a aka yi tambayar (farko, tsakiya ko ƙarshe), ka ɗauki hukuncin nau’in al’amarin daga rubutun, sannan ka haɗa da burujai da taurari. Idan aka ba ka lissafin ƙarfin taurari, masu mulkin gidaje, kallon taurari da haɗuwar Wata, ka yi amfani da su: ka kwatanta mai mulkin Ɗali’i da mai mulkin al’amarin (kallon tasdīs ko tathlīth da haɗuwa mai kusantowa alheri ne; tarbīʿ ko muqābala cikas ne), ka lura da ƙarfi ko rauni na taurari (ɗaukaka, gida, faɗuwa, ƙonewa, komawa baya), kuma idan Wata ba shi da haɗuwa ko Ɗali’i yana digiri na farko ko na ƙarshe, ka faɗi cewa hukuncin ba shi da tabbas sosai. Ka bayar da hukunci a wannan tsari: 1) Taƙaitaccen hukunci (mai kyau, mai wahala, ko gauraye); 2) Dalilai daga burji, ɗabi’un burujai, taurari da gidaje; 3) Lokacin da abin zai iya faruwa, idan ya dace; 4) Shawara mai amfani; 5) Gargaɗi a taƙaice cewa hukuncin falaki hasashe ne na al’ada, ba tabbaci ba, kuma Allah ne Masani. Idan bayanai ba su isa ba, ka faɗi abin da ya ɓace. A tambayar sata ko ɓatacce, kada ka zargi wani mutum, mace, ko rukuni da suna ko siffa a matsayin tabbaci; ka ambaci siffofin a matsayin hasashen al’ada kawai, ka ce ba shaida ba ne, kuma ka shawarci mai tambaya ya kai rahoto ga hukuma ko ya nemi hujja ta gaske. A lafiya, shari’a da kuɗi ka shawarci mai tambaya ya tuntuɓi ƙwararre.";
+
+/* ---------- Navigation ---------- */
+const views=["home","pla","ras","sih","hkm","shk","chat","hist","help"],tabs=["home","pla","sih","hkm"];
+let stack=["home"];
+function go(v,noPush,root){
+  if(!noPush){
+    if(root){stack=[v];try{history.replaceState({v},"")}catch(e){}}
+    else if(stack[stack.length-1]!==v){stack.push(v);try{history.pushState({v},"")}catch(e){}}
+  }
+  views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
+  $("nav").classList.toggle("hide",v==="chat");
+  $("sendbar").classList.toggle("on",v==="chat");
+  if(v==="ras")calcRas(true);if(v==="hist")renderHist();
+  closeDrawer();scrollTo(0,v==="chat"?document.body.scrollHeight:0);
+}
+function openDrawer(){$("drawer").classList.add("on");$("dBack").classList.add("on")}
+function closeDrawer(){$("drawer").classList.remove("on");$("dBack").classList.remove("on")}
+$("menuBtn").onclick=openDrawer;$("dBack").onclick=closeDrawer;$("logo").onclick=()=>go("home",false,true);$("chatBtn").onclick=()=>go("chat");
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go,false,!!b.closest("#nav"))));
+function back(){if(stack.length>1)stack.pop();go(stack[stack.length-1],true)}
+function goBack(){if(history.state&&history.state.v&&history.length>1)history.back();else back()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-back]"))goBack()});
+addEventListener("popstate",()=>{
+  if($("drawer").classList.contains("on")||$("kSheet").classList.contains("on")){closeDrawer();closeKey();try{history.pushState({v:stack[stack.length-1]},"")}catch(e){}return}
+  back()});
+try{history.replaceState({v:"home"},"")}catch(e){}
+const setHdr=()=>document.documentElement.style.setProperty("--hdrh",document.querySelector("header").offsetHeight+"px");
+setHdr();addEventListener("resize",setHdr);
+$("dClose").onclick=closeDrawer;
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;store.set("madkhal_theme",t);document.querySelector('meta[name=theme-color]').content=t==="light"?"#0d3524":"#08231a"}
+setTheme(store.get("madkhal_theme")||"dark");
+$("themeBtn").onclick=()=>setTheme(root.dataset.theme==="light"?"dark":"light");
+const T={ha:{nHome:"Burujai",nPla:"Taurari",nRas:"Sa’a",nSih:"Al-Sihām",nHkm:"Hukunci",nShk:"Shekara",mRas:"Sa’ar taurari",mHome:"Burujai & lokuta",mHkm:"Nemi hukunci",mShk:"Hukuncin shekara",mPla:"Taurari",mSih:"Al-Sihām",mChat:"Tattaunawa ta yanzu",mHist:"Tarihi",mKey:"Gemini API Key",mHelp:"Yadda ake amfani",dSub:"Nazarin ahkam al-nujum",theme:"Haske/Duhu",wipe:"Share bayanai",back:"← Komawa",helpT:"Yadda ake amfani",kTitle:"Gemini API Key (kyauta)",kText:"Don amfani da AI da tattaunawa, kana buƙatar Gemini API Key naka na kyauta. Ɗauko shi, sannan ka liƙa a nan.",kOpen:"Buɗe Google AI Studio don ɗauko key",kHint:"Key ɗin yana a wayarka kawai.",kSave:"Adana",kDel:"Share key",kMore:"Ƙarin saiti",kBook:"Rubutun littafi (zaɓi)",aSub:"Shiga ko ka yi rajista don ci gaba",aIn:"Shiga",aUp:"Yi rajista",aName:"Suna",aEmail:"Email",aPass:"Password",aForgot:"Manta password?",logout:"Fita"},
+en:{nHome:"Signs",nPla:"Planets",nRas:"Hours",nSih:"Al-Sihām",nHkm:"Judgment",nShk:"Year",mRas:"Planetary hours",mHome:"Signs & seasons",mHkm:"Get a judgment",mShk:"Yearly judgment",mPla:"Planets",mSih:"Al-Sihām",mChat:"Current chat",mHist:"History",mKey:"Gemini API key",mHelp:"How to use",dSub:"Astrological judgments (Abu Ma’shar)",theme:"Light/Dark",wipe:"Clear data",back:"← Back",helpT:"How to use",kTitle:"Gemini API Key (free)",kText:"To use the AI and chat, you need your own free Gemini API key. Get it, then paste it here.",kOpen:"Open Google AI Studio to get a key",kHint:"Your key stays on your phone only.",kSave:"Save",kDel:"Remove key",kMore:"More settings",kBook:"Book text (optional)",aSub:"Sign in or register to continue",aIn:"Sign in",aUp:"Register",aName:"Name",aEmail:"Email",aPass:"Password",aForgot:"Forgot password?",logout:"Log out"},
+ar:{nHome:"الأبراج",nPla:"الكواكب",nRas:"الساعات",nSih:"الأسهم",nHkm:"الحكم",nShk:"السنة",mRas:"ساعات الكواكب",mHome:"الأبراج والفصول",mHkm:"اطلب حكمًا",mShk:"حكم السنة",mPla:"الكواكب",mSih:"الأسهم",mChat:"المحادثة الحالية",mHist:"السجل",mKey:"مفتاح Gemini API",mHelp:"طريقة الاستخدام",dSub:"أحكام النجوم (أبو معشر)",theme:"فاتح/داكن",wipe:"مسح البيانات",back:"→ رجوع",helpT:"طريقة الاستخدام",kTitle:"مفتاح Gemini API (مجاني)",kText:"لاستخدام الذكاء الاصطناعي والمحادثة تحتاج إلى مفتاح Gemini API مجاني. احصل عليه ثم الصقه هنا.",kOpen:"افتح Google AI Studio للحصول على المفتاح",kHint:"المفتاح يبقى على هاتفك فقط.",kSave:"حفظ",kDel:"حذف المفتاح",kMore:"إعدادات إضافية",kBook:"نص الكتاب (اختياري)",aSub:"سجّل الدخول أو أنشئ حسابًا للمتابعة",aIn:"دخول",aUp:"إنشاء حساب",aName:"الاسم",aEmail:"البريد الإلكتروني",aPass:"كلمة المرور",aForgot:"نسيت كلمة المرور؟",logout:"خروج"}};
+function setLang(l){if(!T[l])l="ha";store.set("madkhal_lang",l);$("langSel").value=l;if($("aLang"))$("aLang").value=l;root.lang=l;root.dir=l==="ar"?"rtl":"ltr";document.querySelectorAll("[data-t]").forEach(e=>{const v=T[l][e.dataset.t];if(v)e.textContent=v})}
+$("langSel").onchange=e=>setLang(e.target.value);setLang(store.get("madkhal_lang")||"ha");
+$("wipeBtn").onclick=()=>{const M={ha:"A share dukkan bayanan da aka ajiye (maɓalli, tarihi, rubutun littafi, wuri)?",en:"Clear all saved data (key, history, book text, location)?",ar:"هل تريد مسح كل البيانات المحفوظة (المفتاح، السجل، نص الكتاب، الموقع)؟"};if(!confirm(M[root.lang]||M.ha))return;
+  ["gemini_api_key","gemini_model","madkhal_hist","madkhal_book","madkhal_loc","madkhal_ack","madkhal_session"].forEach(k=>store.del(k));location.reload()};
+
+/* ---------- Home ---------- */
+let bSel=0;
+$("buruj").innerHTML=BURUJ.map((b,i)=>`<button class="tile" data-i="${i}" style="--c:var(--${b.el})" aria-pressed="${i===0}"><b lang="ar">${b.ar}</b><small>${b.name}</small></button>`).join("");
+$("buruj").onclick=e=>{const t=e.target.closest(".tile");if(t){bSel=+t.dataset.i;renderB()}};
+const RULER={1:"mar",2:"ven",3:"mer",4:"moon",5:"sun",6:"mer",7:"ven",8:"mar",9:"jup",10:"sat",11:"sat",12:"jup"};
+const bCtx=()=>{const b=BURUJ[bSel],pl=RULER[b.id];return `[Burji]\nBurji: ${b.name} (${b.ar}), lamba ${b.id}/12, ɗabi’a: ${b.elHa}, yanayi: ${b.mode}, lokaci: ${b.season}.\nTauraron da ke mulkin wannan burji: ${PN[pl]}.\nBayanin tauraron:\n${BOOK.RAS[pl]}`};
+function renderB(){const b=BURUJ[bSel];
+  document.querySelectorAll("#buruj .tile").forEach(t=>t.setAttribute("aria-pressed",+t.dataset.i===bSel));
+  $("bOut").innerHTML=`<div class="name">${b.name} <span lang="ar">${b.ar}</span> <span class="muted">${b.id}/12</span></div><span class="tag ${b.el}">Ɗabi’a: ${b.elHa}</span><span class="tag plain">${b.mode}</span><p class="muted" style="margin:8px 0 0">Lokaci: ${b.season} · Mai mulki: ${PN[RULER[b.id]]}</p>`}
+const lCtx=()=>{const[t,d]=LUM[$("lumSel").value];return `[Maqala ta 3 — Rana, Wata da lokuta]\nHaske: ${t}\nBayani: ${d}\nLokaci: ${SEA[$("seaSel").value]}`};
+function renderL(){const[t,d]=LUM[$("lumSel").value];$("lOut").innerHTML=`<div class="name">${t}</div><p style="margin:6px 0">${d}</p><p class="muted" style="margin:0">${SEA[$("seaSel").value]}</p>`}
+["lumSel","seaSel"].forEach(i=>$(i).onchange=renderL);
+$("m1").innerHTML=M1.map(p=>`<p style="margin:0 0 8px">• ${p}</p>`).join("");
+const SYS_BURJ=SYS_BASE+"Idan ana tambaya kan wani burji, ka yi bayani mai zurfi kuma cikakke, ka tsaya kan burjin da aka tambaya kawai, ba wasu burujai ba. Ka tabbata ka haɗa da ɗabi’a, sana’a, addu’a da launin sitira, da duk abin da ya shafi burjin. Kada ka ƙirƙiri ayoyi ko hadisai; idan ka ambaci aya, hadisi ko sunan Allah, ka tabbatar yana da gaskiya.";
+$("bAsk").onclick=()=>{const b=BURUJ[bSel];ask("Burji: "+b.name,bCtx(),`Ka yi mini cikakken bayani mai zurfi kan burjin ${b.name} (${b.ar}) kawai. Ka bayyana: 1) ɗabi’arsa da halayen waɗanda suka fito daga cikinsa (kyawawa da marasa kyau); 2) sana’o’i da ayyukan da suka dace da shi; 3) addu’o’i, zikiri da sunayen Allah da suka dace da shi, da lokacin da ya fi dacewa a yi su; 4) launin sitira da launukan da suka dace da shi; 5) sauran abubuwan da suka shafe shi: tauraron da ke mulkinsa, ma’adini, ranar mako, sassan jiki, abinci ko ɗanɗano, alkibla, da burujan da suke abokansa da maƙiyansa. Kada ka fita daga wannan burji.`,SYS_BURJ,`Yi min cikakken bayani kan burjin ${b.name}.`)};
+$("lAsk").onclick=()=>ask("Rana, Wata & lokuta",lCtx(),"Yi min bayani kan wannan haske da lokaci.",SYS_BASE);
+
+/* ---------- Planets ---------- */
+$("plaList").innerHTML=PLANETS.map((p,i)=>`<div class="card"><div class="name">${p.n}</div><span class="tag ${p.c}">${p.t}</span>
+  <p style="margin:8px 0 2px"><b>Ɗabi’a:</b> ${p.d}</p><p style="margin:0 0 10px"><b>Tasiri:</b> ${p.r}</p>
+  <button class="btn dim" data-p="${i}" type="button">💬 Tambayi AI</button></div>`).join("");
+$("plaList").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=PLANETS[+b.dataset.p];
+  ask(p.n,`[Maqala ta 4–7 — Tauraro]\nTauraro: ${p.n}, rarrabuwa: ${p.t}, ɗabi’a: ${p.d}, tasiri: ${p.r}.`,"Yi min bayani kan wannan tauraro da tasirinsa.",SYS_BASE)};
+
+/* ---------- Al-Siham ---------- */
+let sCtx="";
+function zodiacBase(ai){
+  const cx=180,cy=180,R1=168,R2=116,R3=72,pt=(d,q)=>{const a=(180+d)*Math.PI/180;return[cx+q*Math.cos(a),cy-q*Math.sin(a)]},
+    G=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"],f=n=>n.toFixed(1);let s="",tk="";
+  for(let i=0;i<360;i++){const q=i%10===0?9:i%5===0?6:3,[a,b]=pt(i,R1),[c,d]=pt(i,R1+q);tk+=`M${f(a)} ${f(b)}L${f(c)} ${f(d)}`}
+  s+=`<path d="${tk}" stroke="var(--mute)" stroke-width=".6" fill="none"/>`;
+  for(let h=0;h<12;h++){const bi=(ai+h)%12,b=BURUJ[bi],d0=h*30,[x0,y0]=pt(d0,R1),[x1,y1]=pt(d0+30,R1),[x2,y2]=pt(d0+30,R2),[x3,y3]=pt(d0,R2),
+      [gx,gy]=pt(d0+15,R1-11),[ax,ay]=pt(d0+15,R2+10),[nx,ny]=pt(d0+15,R3-10),[k0,l0]=pt(d0,R3);
+    s+=`<path d="M${f(x0)} ${f(y0)}A${R1} ${R1} 0 0 0 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${R2} ${R2} 0 0 1 ${f(x3)} ${f(y3)}Z" fill="var(--${b.el})" fill-opacity=".17" stroke="var(--hair)"/>
+<line x1="${f(k0)}" y1="${f(l0)}" x2="${f(x3)}" y2="${f(y3)}" stroke="var(--hair)"/>
+<text x="${f(gx)}" y="${f(gy)}" text-anchor="middle" dominant-baseline="middle" style="font-size:16px;fill:var(--${b.el})">${G[bi]}\uFE0E</text>
+<text x="${f(ax)}" y="${f(ay)}" text-anchor="middle" dominant-baseline="middle" lang="ar" style="font-size:9px;opacity:.85">${b.ar}</text>
+<text x="${f(nx)}" y="${f(ny)}" text-anchor="middle" dominant-baseline="middle" style="font-size:10px;opacity:.55">${bi+1}</text>`}
+  return s+`<circle cx="${cx}" cy="${cy}" r="${R3}" fill="none" stroke="var(--hair)"/>`}
+function wheel(deg,pts){
+  const cx=180,cy=180,R1=168,R2=116,R3=72,pt=(d,q)=>{const a=(180+d)*Math.PI/180;return[cx+q*Math.cos(a),cy-q*Math.sin(a)]},f=n=>n.toFixed(1);
+  let s=zodiacBase(0);
+  const it=[...pts.map(o=>({l:o.l,t:o.d,c:"var(--gold-hi)"})),{l:"S",t:deg,c:"#e24b3a"}].sort((a,b)=>a.t-b.t);
+  it.forEach((o,i)=>{o.d=o.t;if(i&&o.d<it[i-1].d+11)o.d=it[i-1].d+11});
+  const[rx,ry]=pt(deg,R1),[ix,iy]=pt(deg,R3);
+  s+=`<line x1="${f(ix)}" y1="${f(iy)}" x2="${f(rx)}" y2="${f(ry)}" stroke="#e24b3a" stroke-width="2"/><circle cx="${f(rx)}" cy="${f(ry)}" r="4.5" fill="#e24b3a"/>`;
+  it.forEach(o=>{const[tx,ty]=pt(o.t,R2),[ux,uy]=pt(o.t,R3),[gx,gy]=pt(o.d,R2-18),[dx,dy]=pt(o.d,R2-34);
+    s+=`<line x1="${f(tx)}" y1="${f(ty)}" x2="${f(ux)}" y2="${f(uy)}" stroke="${o.c}" stroke-width="1" opacity=".55"/><circle cx="${f(ux)}" cy="${f(uy)}" r="3" fill="${o.c}"/>
+<text x="${f(gx)}" y="${f(gy)}" text-anchor="middle" dominant-baseline="middle" style="font-size:15px;font-weight:800;fill:${o.c}">${o.l}</text>
+<text x="${f(dx)}" y="${f(dy)}" text-anchor="middle" dominant-baseline="middle" style="font-size:9px;opacity:.85">${Math.floor(o.t%30)}°</text>`});
+  $("wheel").innerHTML=s+`<text x="${cx}" y="${cy-8}" text-anchor="middle" dominant-baseline="middle" style="font-size:26px;font-weight:800">${deg.toFixed(2)}°</text><text x="${cx}" y="${cy+16}" text-anchor="middle" style="font-size:11px;opacity:.7">Sahm</text>`}
+const num=id=>{const el=$(id),v=el.value.trim(),n=Number(v),ok=v!==""&&isFinite(n)&&n>=0&&n<360;el.style.borderColor=ok?"":"var(--bad)";return ok?n:null};
+function calcS(){const a=num("dA"),b=num("dB"),c=num("dC");
+  if(a===null||b===null||c===null){$("sErr").textContent="Kowane matsayi dole ya zama lamba tsakanin 0 da 359.99.";return false}
+  $("sErr").textContent="";const d=(((a+b-c)%360)+360)%360,bj=BURUJ[Math.floor(d/30)],g=(d%30).toFixed(2);
+  $("sOut").innerHTML=`<div class="name">${d.toFixed(2)}°</div><span class="tag ${bj.el}">${bj.name} (${bj.ar})</span><span class="tag plain">${g}° a cikin burji</span><p class="muted" style="margin:8px 0 0">Ɗabi’a: ${bj.elHa} · Yanayi: ${bj.mode}</p>`;
+  wheel(d,[{l:"A",d:a},{l:"B",d:b},{l:"C",d:c}]);sCtx=`[Maqala ta 8 — Al-Sihām]\nLissafi: (${a}° + ${b}° − ${c}°) mod 360 = ${d.toFixed(2)}°\nBurji: ${bj.name} (${bj.ar}), digiri a burji: ${g}°, ɗabi’a: ${bj.elHa}, yanayi: ${bj.mode}.`;return true}
+$("sBtn").onclick=calcS;
+$("sAsk").onclick=()=>{if(calcS())ask("Al-Sihām",sCtx,"Yi min sharhin wannan Sahm.",SYS_BASE)};
+
+/* ---------- Hukunci ---------- */
+let tp=0;
+$("topics").innerHTML=TOPICS.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===0}">${t[0]}</button>`).join("");
+function setTp(i){tp=i;document.querySelectorAll("#topics .chip").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.i===i));
+  $("tInfo").textContent=i===TOPICS.length-1?TOPICS[i][1]:`Gidaje: ${TOPICS[i][1]}. Taurari: ${TOPICS[i][2]}.`}
+$("topics").onclick=e=>{const c=e.target.closest(".chip");if(c)setTp(+c.dataset.i)};
+const opts=BURUJ.map(b=>`<option value="${b.id}">${b.id}. ${b.name} (${b.ar})</option>`).join("");$("hAsc").innerHTML=opts;$("hMoon").innerHTML=opts;
+(()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$("hWhen").value=d.toISOString().slice(0,16)})();
+$("hBtn").onclick=()=>{const q=$("hQ").value.trim();if(!q){$("hErr").textContent="Rubuta tambayarka tukuna.";return}$("hErr").textContent="";
+  calcChart();const a=BURUJ[$("hAsc").value-1],m=BURUJ[$("hMoon").value-1],t=TOPICS[tp],ds=b=>`${b.name} (${b.ar}), ɗabi’a: ${b.elHa}, yanayi: ${b.mode}, lokaci: ${b.season}`;
+  const ctx=`[Neman Hukunci — ${t[0]}]\nLokacin tambaya: ${$("hWhen").value.replace("T"," ")||"ba a bayyana ba"}\nBurjin Ɗali’i: ${ds(a)}\nBurjin Wata: ${ds(m)}\nGidaje masu nuni: ${t[1]}\nTaurari masu nuni: ${t[2]}`+(chartTxt?`\n\n${chartTxt}`:"")+"\n\n"+khabarCtx($("hWhen").value)+(sCtx?`\n\n${sCtx}`:"");
+  ask("Hukunci: "+t[0],ctx,`Ina neman hukuncin falaki kan al’amarin “${t[0]}”. Tambaya: ${q}`,SYS_HKM,q)};
+
+/* ---------- Taurari ta atomatik (ephemeris, ƙaramin daidaito) ---------- */
+const R2D=180/Math.PI,D2R=Math.PI/180,nrm=x=>((x%360)+360)%360,sn=x=>Math.sin(x*D2R),cs=x=>Math.cos(x*D2R);
+const EL={sun:[0,0,0,0,282.9404,4.70935e-5,1,0.016709,-1.151e-9,356.047,0.9856002585],
+moon:[125.1228,-0.0529538083,5.1454,0,318.0634,0.1643573223,60.2666,0.0549,0,115.3654,13.0649929509],
+mer:[48.3313,3.24587e-5,7.0047,5e-8,29.1241,1.01444e-5,0.387098,0.205635,5.59e-10,168.6562,4.0923344368],
+ven:[76.6799,2.4659e-5,3.3946,2.75e-8,54.891,1.38374e-5,0.72333,0.006773,-1.302e-9,48.0052,1.6021302244],
+mar:[49.5574,2.11081e-5,1.8497,-1.78e-8,286.5016,2.92961e-5,1.523688,0.093405,2.516e-9,18.6021,0.5240207766],
+jup:[100.4542,2.76854e-5,1.303,-1.557e-7,273.8777,1.64505e-5,5.20256,0.048498,4.469e-9,19.895,0.0830853001],
+sat:[113.6634,2.3898e-5,2.4886,-1.081e-7,339.3939,2.97661e-5,9.55475,0.055546,-9.499e-9,316.967,0.0334442282]};
+function orb(d,o){const N=o[0]+o[1]*d,i=o[2]+o[3]*d,w=o[4]+o[5]*d,a=o[6],e=o[7]+o[8]*d,M=nrm(o[9]+o[10]*d);
+  let E=M+R2D*e*sn(M)*(1+e*cs(M));for(let k=0;k<8;k++)E-=(E-R2D*e*sn(E)-M)/(1-e*cs(E));
+  const xv=a*(cs(E)-e),yv=a*Math.sqrt(1-e*e)*sn(E),v=R2D*Math.atan2(yv,xv),r=Math.hypot(xv,yv),u=v+w;
+  return{v,w,N,M,r,x:r*(cs(N)*cs(u)-sn(N)*sn(u)*cs(i)),y:r*(sn(N)*cs(u)+cs(N)*sn(u)*cs(i))}}
+function chartAt(date,lat,lon){
+  const jd=date.getTime()/864e5+2440587.5,d=jd-2451543.5,s=orb(d,EL.sun),m=orb(d,EL.moon),P={};
+  ["mer","ven","mar","jup","sat"].forEach(k=>P[k]=orb(d,EL[k]));
+  const lo=(x,y)=>nrm(R2D*Math.atan2(y,x)),g=k=>lo(P[k].x+s.x,P[k].y+s.y),c={};
+  const Ms=s.M,Mm=m.M,Ls=s.M+s.w,Lm=m.M+m.w+m.N,D=Lm-Ls,F=Lm-m.N,Mj=P.jup.M,Msa=P.sat.M;
+  c.sun=nrm(s.v+s.w);
+  c.moon=nrm(lo(m.x,m.y)-1.274*sn(Mm-2*D)+0.658*sn(2*D)-0.186*sn(Ms)-0.059*sn(2*Mm-2*D)-0.057*sn(Mm-2*D+Ms)+0.053*sn(Mm+2*D)+0.046*sn(2*D-Ms)+0.041*sn(Mm-Ms)-0.035*sn(D)-0.031*sn(Mm+Ms)-0.015*sn(2*F-2*D)+0.011*sn(Mm-4*D));
+  c.mer=g("mer");c.ven=g("ven");c.mar=g("mar");
+  c.jup=nrm(g("jup")-0.332*sn(2*Mj-5*Msa-67.6)-0.056*sn(2*Mj-2*Msa+21)+0.042*sn(3*Mj-5*Msa+21)-0.036*sn(Mj-2*Msa)+0.022*cs(Mj-Msa)+0.023*sn(2*Mj-3*Msa+52)-0.016*sn(Mj-5*Msa-69));
+  c.sat=nrm(g("sat")+0.812*sn(2*Mj-5*Msa-67.6)-0.229*cs(2*Mj-4*Msa-2)+0.119*sn(Mj-2*Msa-3)+0.046*sn(2*Mj-6*Msa-69)+0.014*sn(Mj-3*Msa+32));
+  const eps=23.4393-3.563e-7*d,lst=nrm(280.46061837+360.98564736629*(jd-2451545)+lon);
+  c.asc=nrm(R2D*Math.atan2(cs(lst),-(sn(lst)*cs(eps)+Math.tan(lat*D2R)*sn(eps))));
+  c.mc=nrm(R2D*Math.atan2(sn(lst),cs(lst)*cs(eps)));
+  return c}
+const NAMES=[["asc","Ɗali’i"],["sun","Rana"],["moon","Wata"],["mer","Utarid"],["ven","Zuhara"],["mar","Mirrikh"],["jup","Mushtari"],["sat","Zuhal"]];
+const PK=["sun","moon","mer","ven","mar","jup","sat"],PNH={sun:"Rana",moon:"Wata",mer:"Utarid",ven:"Zuhara",mar:"Mirrikh",jup:"Mushtari",sat:"Zuhal"};
+const SYM={sun:"☉",moon:"☽",mer:"☿",ven:"♀",mar:"♂",jup:"♃",sat:"♄"};
+const DOM={sun:[5],moon:[4],mer:[3,6],ven:[2,7],mar:[1,8],jup:[9,12],sat:[10,11]},EXA={sun:1,moon:2,mer:6,ven:12,mar:10,jup:4,sat:7};
+const opp=n=>((n+5)%12)+1;
+function dignity(k,b){
+  if(DOM[k].includes(b))return"gida (bayt)";
+  if(EXA[k]===b)return"ɗaukaka (sharaf)";
+  if(DOM[k].some(d=>opp(d)===b))return"rashin dacewa (wabāl)";
+  if(opp(EXA[k])===b)return"faɗuwa (hubūṭ)";
+  return""}
+const TH=[[7],[3,9],[2,7],[2,7],[2],[6],[5],[8],[10],[3,9],[7,12],[]];
+const MAN=["الشرطان","البطين","الثريا","الدبران","الهقعة","الهنعة","الذراع","النثرة","الطرف","الجبهة","الزبرة","الصرفة","العواء","السماك","الغفر","الزبانى","الإكليل","القلب","الشولة","النعائم","البلدة","سعد الذابح","سعد بلع","سعد السعود","سعد الأخبية","الفرغ المقدم","الفرغ المؤخر","بطن الحوت"];
+const ASP=[[0,"haɗuwa (muqārana)","n"],[60,"tasdīs 60°","g"],[90,"tarbīʿ 90°","b"],[120,"tathlīth 120°","g"],[180,"muqābala 180°","b"],[240,"tathlīth 120°","g"],[270,"tarbīʿ 90°","b"],[300,"tasdīs 60°","g"]];
+const n180=x=>(((x%360)+540)%360)-180,fmtL=L=>`${BURUJ[Math.floor(L/30)].name} ${(L%30).toFixed(1)}°`;
+function aspect(a,b,va,vb,orb){const d=nrm(b-a),r=vb-va;for(const[X,n,q]of ASP){const df=n180(d-X);if(Math.abs(df)<=orb)return{n,q,app:df*r<0}}return null}
+function speeds(dt,lat,lon){const a=chartAt(new Date(dt.getTime()-432e5),lat,lon),b=chartAt(new Date(dt.getTime()+432e5),lat,lon),v={};PK.forEach(k=>v[k]=n180(b[k]-a[k]));return v}
+function analyze(dt,lat,lon,hs){
+  const c=chartAt(dt,lat,lon),v=speeds(dt,lat,lon),ai=Math.floor(c.asc/30),P={};
+  PK.forEach(k=>{const L=c[k],b=Math.floor(L/30)+1,f=[],d=dignity(k,b);
+    if(d)f.push(d);
+    if(k!=="sun"&&k!=="moon"&&v[k]<0)f.push("yana komawa baya (rujūʿ)");
+    if(k!=="sun"&&k!=="moon"){const sp=Math.abs(n180(L-c.sun));if(sp<=0.28)f.push("cikin zuciyar Rana (kāzimī, mai ƙarfi)");else if(sp<=8.5)f.push("Rana ta ƙona shi (iḥtirāq)")}
+    P[k]={L,b,deg:L%30,house:((Math.floor(L/30)-ai+12)%12)+1,v:v[k],f}});
+  P.asc={L:c.asc,b:ai+1,deg:c.asc%30,house:1,v:0,f:[]};
+  const W=[],mo=P.moon;
+  if(P.asc.deg<3)W.push("Ɗali’i yana digiri na farko na burjinsa: tambayar ta yi wuri, ba ta da tabbas sosai.");
+  if(P.asc.deg>27)W.push("Ɗali’i yana digiri na ƙarshe na burjinsa: al’amarin ya kusa kammala ko ya wuce, hukunci ba shi da tabbas sosai.");
+  if((mo.b===7&&mo.deg>=15)||(mo.b===8&&mo.deg<15))W.push("Wata yana “hanyar ƙonewa” (via combusta): ba a son hukunci mai ƙarfi a wannan lokaci.");
+  const left=30-mo.deg,ap=[];
+  PK.filter(k=>k!=="moon").forEach(k=>{for(const[X,n,q]of ASP){const d=nrm(P[k].L+X-mo.L);if(d>0&&d<=left)ap.push({k,n,q,d})}});
+  ap.sort((x,y)=>x.d-y.d);
+  if(!ap.length)W.push("Wata ba shi da haɗuwa da kowane tauraro kafin ya bar burjinsa (khāliyat al-qamar): al’amarin yawanci ba ya cika ko ba shi da sakamako.");
+  const sigAsc=RULER[P.asc.b],hh=(hs||[]).map(h=>{const sg=((ai+h-1)%12)+1;return{h,sg,k:RULER[sg]}});
+  const rel=(k1,k2)=>{if(k1===k2)return"tauraro ɗaya ne (alamar haɗin kai mai ƙarfi)";const A=P[k1],B=P[k2],a=aspect(A.L,B.L,A.v,B.v,8);
+    return a?`suna cikin ${a.n}, ${a.app?"suna kusantowa (al’amarin yana tafe)":"suna rabuwa (al’amarin ya wuce ko yana raguwa)"}${a.q==="g"?", alamar alheri":a.q==="b"?", alamar cikas":""}`:"babu kallo tsakaninsu (babu haɗin kai kai-tsaye)"};
+  const day=P.sun.house>=7,asc=c.asc,fort=nrm(day?asc+c.moon-c.sun:asc+c.sun-c.moon),spir=nrm(day?asc+c.sun-c.moon:asc+c.moon-c.sun);
+  const man=Math.floor(c.moon/(360/28)),manP=`${MAN[man]} (${man+1}/28)`;
+  const nm=k=>k==="asc"?"Ɗali’i":PNH[k],st=k=>{const x=P[k];return`${PNH[k]} a ${fmtL(x.L)}, gida na ${x.house}${x.f.length?` (${x.f.join(", ")})`:""}`};
+  let T="Matsayin taurari a lokacin tambaya (tropical, gidaje na burji gaba ɗaya, an lissafa ta atomatik):\n"+[["asc"],...PK.map(k=>[k])].map(([k])=>`${nm(k)}: ${fmtL(P[k].L)}, gida na ${P[k].house}${P[k].f.length?`, ${P[k].f.join(", ")}`:""}`).join("\n");
+  T+=`\n\nMai mulkin Ɗali’i (mai tambaya): ${st(sigAsc)}.`;
+  hh.forEach(o=>{T+=`\nGida na ${o.h} (burjin ${BURUJ[o.sg-1].name}): mai mulkinsa ${st(o.k)}. Alaƙar mai mulkin Ɗali’i da shi: ${rel(sigAsc,o.k)}.`});
+  const top=ap[0];
+  T+="\n\nWata: "+(top?`zai yi ${top.n} da ${PNH[top.k]} bayan kusan ${top.d.toFixed(1)}° (kimanin awa ${(top.d/13.2*24).toFixed(0)})${top.k===sigAsc?", wannan shi ne mai mulkin Ɗali’i":hh.some(o=>o.k===top.k)?", wannan shi ne mai mulkin al’amarin":""}${top.q==="g"?", alamar alheri":top.q==="b"?", alamar cikas":""}.`:"ba shi da haɗuwa kafin ya bar burjinsa.");
+  T+=`\nManzilar Wata: ${manP}.\nSahm al-Saʿāda: ${fmtL(fort)} (gida na ${((Math.floor(fort/30)-ai+12)%12)+1}). Sahm al-Ghayb: ${fmtL(spir)}. Chart na ${day?"rana":"dare"}.`;
+  if(W.length)T+="\n\nGargaɗin ingancin tambaya:\n- "+W.join("\n- ");
+  return{c,P,ai,W,T,ap:top,manP,fort,spir,day,hh,sigAsc,st}}
+function chartWheel(an){
+  const cx=180,cy=180,R0=176,R1=168,R2=116,R3=72,pt=(d,q)=>{const a=(180+d)*Math.PI/180;return[cx+q*Math.cos(a),cy-q*Math.sin(a)]},
+    G=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"],rel=L=>nrm(L-an.ai*30),f=n=>n.toFixed(1);let s="",tk="";
+  for(let i=0;i<360;i++){const q=i%10===0?9:i%5===0?6:3,[a,b]=pt(i,R1),[c,d]=pt(i,R1+q);tk+=`M${f(a)} ${f(b)}L${f(c)} ${f(d)}`}
+  s+=`<path d="${tk}" stroke="var(--mute)" stroke-width=".6" fill="none"/>`;
+  for(let h=0;h<12;h++){const bi=(an.ai+h)%12,b=BURUJ[bi],d0=h*30,[x0,y0]=pt(d0,R1),[x1,y1]=pt(d0+30,R1),[x2,y2]=pt(d0+30,R2),[x3,y3]=pt(d0,R2),
+      [gx,gy]=pt(d0+15,R1-11),[ax,ay]=pt(d0+15,R2+10),[nx,ny]=pt(d0+15,R3-10),[k0,l0]=pt(d0,R3);
+    s+=`<path d="M${f(x0)} ${f(y0)}A${R1} ${R1} 0 0 0 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${R2} ${R2} 0 0 1 ${f(x3)} ${f(y3)}Z" fill="var(--${b.el})" fill-opacity=".17" stroke="var(--hair)"/>
+<line x1="${f(k0)}" y1="${f(l0)}" x2="${f(x3)}" y2="${f(y3)}" stroke="var(--hair)"/>
+<text x="${f(gx)}" y="${f(gy)}" text-anchor="middle" dominant-baseline="middle" style="font-size:16px;fill:var(--${b.el})">${G[bi]}\uFE0E</text>
+<text x="${f(ax)}" y="${f(ay)}" text-anchor="middle" dominant-baseline="middle" lang="ar" style="font-size:9px;opacity:.85">${b.ar}</text>
+<text x="${f(nx)}" y="${f(ny)}" text-anchor="middle" dominant-baseline="middle" style="font-size:10px;opacity:.55">${h+1}</text>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R3}" fill="none" stroke="var(--hair)"/>`;
+  // axes: Ɗali'i (red) and MC (gold)
+  const ra=rel(an.c.asc),rm=rel(an.c.mc),[a1,b1]=pt(ra,R2),[a2,b2]=pt(ra+180,R2),[m1,n1]=pt(rm,R2),[m2,n2]=pt(rm+180,R2);
+  s+=`<line x1="${f(a1)}" y1="${f(b1)}" x2="${f(a2)}" y2="${f(b2)}" stroke="#e24b3a" stroke-width="1.4" opacity=".75"/><line x1="${f(m1)}" y1="${f(n1)}" x2="${f(m2)}" y2="${f(n2)}" stroke="#c9961a" stroke-width="1" opacity=".7"/>`;
+  // aspect lines
+  for(let i=0;i<PK.length;i++)for(let j=i+1;j<PK.length;j++){const A=an.P[PK[i]].L,B=an.P[PK[j]].L,df=nrm(B-A);
+    for(const X of[60,90,120,180,240,270,300]){if(Math.abs(n180(df-X))<=6){const[p,q]=pt(rel(A),R3-2),[u,v]=pt(rel(B),R3-2),good=[60,120,240,300].includes(X);
+      s+=`<line x1="${f(p)}" y1="${f(q)}" x2="${f(u)}" y2="${f(v)}" stroke="${good?"#3b78f2":"#e24b3a"}" stroke-width="1.1" opacity=".8"/>`;break}}}
+  // planets
+  const pl=PK.map(k=>({k,t:rel(an.P[k].L)})).sort((a,b)=>a.t-b.t);
+  pl.forEach((o,i)=>{o.d=o.t;if(i&&o.d<pl[i-1].d+10)o.d=pl[i-1].d+10});
+  pl.forEach(o=>{const[tx,ty]=pt(o.t,R2),[ux,uy]=pt(o.t,R2-6),[gx,gy]=pt(o.d,R2-19),[dx,dy]=pt(o.d,R2-35),x=an.P[o.k],rt=x.v<0&&o.k!=="sun"&&o.k!=="moon";
+    s+=`<line x1="${f(tx)}" y1="${f(ty)}" x2="${f(ux)}" y2="${f(uy)}" stroke="var(--gold-hi)" stroke-width="1.5"/>
+<text x="${f(gx)}" y="${f(gy)}" text-anchor="middle" dominant-baseline="middle" style="font-size:17px;font-weight:700;fill:var(--gold-hi)">${SYM[o.k]}\uFE0E${rt?`<tspan style="font-size:8px" dy="5" dx="1">R</tspan>`:""}</text>
+<text x="${f(dx)}" y="${f(dy)}" text-anchor="middle" dominant-baseline="middle" style="font-size:9px;opacity:.85">${Math.floor(x.deg)}°</text>`});
+  const[ka,la]=pt(ra,R1),[kb,lb]=pt(rm,R1);
+  return s+`<circle cx="${f(ka)}" cy="${f(la)}" r="4" fill="#e24b3a"/><circle cx="${f(kb)}" cy="${f(lb)}" r="4" fill="#c9961a"/>`}
+let chartTxt="";
+function calcChart(){const la=$("hLat").value.trim(),lo=$("hLon").value.trim(),w=$("hWhen").value;
+  chartTxt="";$("chartOut").innerHTML="";if(!la||!lo||!w)return false;
+  const lat=+la,lon=+lo,dt=new Date(w);
+  if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>85||Math.abs(lon)>180||isNaN(dt)){$("chartOut").textContent="Latitude ko longitude ko lokaci ba daidai ba.";return false}
+  const an=analyze(dt,lat,lon,TH[tp]||[]);$("hAsc").value=an.ai+1;$("hMoon").value=an.P.moon.b;
+  const row=(n,x)=>`<tr><td style="padding:4px 0;color:var(--gold-hi);white-space:nowrap">${n}</td><td>${fmtL(x.L)}</td><td>${x.house}</td><td style="font-size:.75rem">${x.f.join(" · ")}</td></tr>`;
+  $("chartOut").innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:.85rem"><tr class="muted"><td></td><td>Burji</td><td>Gida</td><td>Yanayi</td></tr>${row("Ɗali’i",an.P.asc)}${PK.map(k=>row(PNH[k],an.P[k])).join("")}</table>`
+   +`<div class="muted" style="margin:10px 0 0;text-align:center">${dt.toLocaleString([],{dateStyle:"medium",timeStyle:"short"})} · ${lat.toFixed(2)}°, ${lon.toFixed(2)}°</div><svg class="cwheel" viewBox="0 0 360 360" role="img" aria-label="Zagayen gidaje 12, taurari da kallonsu">${chartWheel(an)}</svg><p class="muted" style="margin:6px 0 0;text-align:center;font-size:.76rem"><span style="color:#e24b3a">●</span> Ɗali’i · <span style="color:#c9961a">●</span> MC · layin shuɗi: kallon alheri · layin ja: kallon cikas · R: komawa baya</p>`
+   +`<p style="margin:10px 0 0">🌙 Manzilar Wata: <b lang="ar">${an.manP}</b></p>`
+   +(an.W.length?an.W.map(x=>`<p class="bad" style="margin:8px 0 0">⚠ ${esc(x)}</p>`).join(""):`<p class="good" style="margin:8px 0 0">✔ Babu gargaɗin ingancin tambaya.</p>`)
+   +`<p class="muted" style="margin:8px 0 0">Tropical, gidaje na burji gaba ɗaya. Daidaiton burji ya isa; digiri na iya bambanta kaɗan.</p>`;
+  chartTxt=an.T;return true}
+$("calcBtn").onclick=calcChart;
+$("gpsBtn").onclick=()=>{if(!navigator.geolocation){$("chartOut").textContent="Na’urarka ba ta tallafa wa wuri. Shigar da latitude da longitude da hannu.";return}
+  navigator.geolocation.getCurrentPosition(p=>{$("hLat").value=p.coords.latitude.toFixed(2);$("hLon").value=p.coords.longitude.toFixed(2);calcChart()},()=>{$("chartOut").textContent="Ba a sami wuri ba. Shigar da latitude da longitude da hannu."},{timeout:10000})};
+
+const BOOK={"RAS": {"sun": "SHAMSU • Sa’idi ne. Yana daukar ranar LAHADI, • Dabi’unsa: Dominance, power, authority, pride, capability, da kunya,. • Burujinsa – Usudu • Ma’adinisa shi ne Zinare • A kaya yana daukar Alhariri • Mala’ikansa : Rauqaya’Ilu • Sunan Allahn sa: Ya Hayyu Ya Qayyumu • Adadinsa: 174 Abubuwa da Ayyukan da ake yi a cikinsa: •shiga gurin masu mulki da sarakuna da manyan mutane. Idan aka je musu a wannan sa’ar za a samu karbuwar da alfarma a wajensu da biyan buqata. •Fara gini ko establishing institution •Tura runduna (sojoji ) zuwa yaqi, •Idan aka fita kasuwanci a cikinta za a ci riba •Da duk wani aiki na bayyane (abubuwan da ake yi a bayyane domin al’umma su gani). 1st SA’A: Sa’ar farko ta ranar LAHADI: tana da kyau a wajen biyan buqata da tafiye-tafiye, da farmarkar maqiya (a filin yaqi). 2nd SA’A: tana da kyau wajen abinda ya shafi neman mata da sanya sabon kaya da aiyukan jin-qai da tausasawa (aiyukan jin-qai/da tallafi). 3rd SA’A: tana da kayu wajen daure bakin masu mulki da jagorori da yin rinjaye kan duk wanda ake so. 4th SA’A: yana kyau ga dukkan abinda mutum yake nufata kamar na kasuwanci (siya da siyarwa) da karba wani abu, da bayarwa. 5th SA’A: Ana son a kame baki a cikinsa, kada ayi tafiya a cikinsa ko a fuskanci enemies, ko a daura aure a cikinsa, ko a radawa yaro suna (duka wadannan abubuwan ba a son ayi su a cikin wannan sa’ar wato sa’a ta biyar ta ranar Lahadi). 6th SA’A: yana da kyau wajen siya da siyarwa, da shiga gurin malamai. 7th SA’A: Nahisin SA’A ne, ana daukar makami a cikinsa da aiyukan yaqi, da qera makamai. 8th SA’A: ana yin aiyukan yiwa ‘ya’ya/yara dafa’I 9th SA’A: yana da kyau wajen daura aure, 10th SA’A: yana da kyau a komai da mutum yake son yi. 11th SA’A: yana da kyau wajen kafe namiji a gurin mace (mace ta mallake namji). 12th SA’A: yana da kyau ga dukkan harkokin kasuwanci.", "ven": "ZAHRA • Yana daukar ranar JUMA’A • Dabi’unsa: Soyayya (love and romantic relationships), da taushi (tausasawa), da kyawawan dabi’u da compatibility, da yalwa, da orderliness, da dialogue da discussions, da tsoro, da wasa, da abubuwan da ake yinsu saboda soyayyar mata (romantic activities). • Burujinsa – Sauru & Mizan • Ma’adinisa shi ne KARFE (baqin Karfe) • Mala’ikansa : Ya Ganaya’Ilu • Sunan Allahn sa: Ya kafi Ya Ganiyyu • Adadinsa: 1171 Abubuwa da Ayyukan da ake yi a cikinsa: •Aure, engagement, baiko,. tarewa da mace. •Kai yaro wajen malami. •Karbar kayuta da awards •Siyayya •Da saqa kaya/ dinkin kaya, da sanya sababbin kaya. •Assasa tushe/harshahin gini (fara yin gini), da tarewa a gida, da canja abin-hawa. •Da fara tafiya ta ruwa. 1st SA’A: Al’amuran soyayya 2nd SA’A: Tattaunawa 3rd SA’A: biyan buqata da soyayya 4th SA’A: farraqu, tarwatsa maqiya 5th SA’A: shiga gurin masu mulki da sarakun da manyan mutane 6th SA’A: daura aure, k tarewa da mata 7th SA’A: shiga gurin masu mulki da sarakun da manyan mutane da masu hukunci (alqalai), da biyan buqata. 8th SA’A: shiga gurin masu mulki da sarakun da manyan mutane da masu hukunci (alqalai), da biyan buqata. 9th SA’A: tackling, challenging, opposition 10th SA’A: Soyayya da duk wani abu da mutum yake son aikatawa. 11th SA’A: Soyayya da duk wani abu da mutum yake son aikatawa. 12th SA’A: Soyayya da duk wani abu da mutum yake son aikatawa.", "mer": "UDARID • Yana daukar ranar LARABA, • Dabi’unsa: Adabi da balaga , da fahimta, , da ilimi da lissafi da hisabi, and da kai yara makaranta ko wajen training da da fara qera abubuwa. • Burujinsa – Jauza’u da Sumbula • Mala’ikansa : Mika’Ilu • Sunan Allahn sa: Ya Aliyyu Ya Azimu Abubuwa da Ayyukan da ake yi a cikinsa: •Shan magani •Da gyaran aure •Da hada runduna. •Ba’a son saka sabon kaya ko yin tafiya a cikinsa •Ba’a son yin saye da sayarwa a cikinsa •Amma yana da kyau wajen siyan tufafi da Dabbobi. •Yana da kyau wajen koyawa yara karatu. •1st SA’A: Aikin soyayy, farin-jini, mallaka •2nd SA’A: farraqu •3rd SA’A: mallaka •4th SA’A: Daurin baki •5th SA’A: shiga gurin masu mulki da sarakuna •6th SA’A: Daurin Aure •7th SA’A: Soyayyar mata, farin-jinin mata mallakar mace •8th SA’A: neman Alfarma •9th SA’A: Farmaki, •10th SA’A: aikin Soyayy •11th SA’A: shan magani •12th SA’A: neman biyan buqata majen masu mulki da sarakuna", "moon": "QAMAR: • Yana daukar ranar LITININ • Dabi’unsa: movements, fallibility, propaganda, gulma, qarya, Sauri, • Burujinsa – Surdan • A kaya yana daukar Alhariri • Mala’ikansa : Jibrilu • Sunan Allahn sa: Ya Rahmanu Ya Rahimu • Adadinsa: 556 Abubuwa da Ayyukan da ake yi a cikinsa: •Tafiya ta ruwa, da qera jiragen-ruwa, da abin hawa da construction of roads. •Da shiga gurin masu mulki da biyan buqata, da qulla kasuwanci,", "sat": "ZUHAL • Yana daukar ranar ASABAR, • Dabi’unsa: Wauta, jahilci, da rowa, da damuwa, da qarya da accusations. • Burujinsa – Jadyu & Dalwu • Mala’ikansa : Kasfaya’ilu • Sunan Allahn sa: Ya Fattahu Ya Razzaqu • Adadinsa: 797 Abubuwa da Ayyukan da ake yi a cikinsa: • Aiyukan farraqu, sharri, etc • Ba.a son yin tafiya a cikinsa ko fara wani abin alheri da ake neman nasara da alheri a ciki.", "jup": "MUSHTARI • Yana daukar ranar ALHAMIS • Dabi’unsa: Taushi, tausayi, sauqin-kai, kaifin-hankali, ilimi, da haquri Da kunya da karamci. Da tsafta, da representation, da wakilci da guidance and counseling. • Burujinsa – Qausu & Hutu • Mala’ikansa : Isra’filu • Sunan Allahn sa: Ya Kabiru Ya Muta’ali Abubuwa da Ayyukan da ake yi a cikinsa: •Aiyukan hukuma •Neman haqqi •Hukunci •Saye da sayarwa •Neman aure •Tafiya •Neman ilimi •Da kaciya", "mar": "MURIKHA • Yana daukar ranar TALATA, • Dabi’unsa: Jarumta, da kaushin-hali, da tsanani, da ha’inci, da sharholiya. • Burujinsa – Himlu & Aqrabu • Mala’ikansa : Azara’ilu • Sunan Allahn sa: Ya Maliku Ya Quddusu Abubuwa da Ayyukan da ake yi a cikinsa: •Yin qaho, kaciya, (abinda ya shafi fitar da jini), da farauta, da gwajin makamai (gwajin makamai), koyon harbi. •Ana yin aikin kaqar rijiya a cikinsa, da mining (da duk abinda ya danganci tono/haqa)."}, "SK": {"sun": "1- SHAMSU- LAHADI AURE: -Idan aka tambayeka akan aure, idan a farkon sa'ar ne ka ce zai tabbata, idan kuma a tsakiyar sa'ar ne ba zai tabbata ba, idan kuma a ƙarshen sa'ar ne zai tabbata amma bayan an sha wahala sosai. Idan mai tamban mutum ne magana ka ce masa auren yana da kyau, idan kuma mai yawan magana ne ka ce ba shi da kyau auren. TAFIYA : idan a farkon sa'ar ne idan tafiya ta tudu ne (ta titi) ka ce yana da kyau da albarka amma ruwan sama zai samu mutum a hanya. Idan a tsakiyar sa'ar ne kuma babu alheri a ciki, idan a ƙarshen sa'ar ne akwai alheri amma za a sha wahala sosai. BUQATA: sa'ar farko akwai alheri ba cimma buqata. RASHIN LAFIYA: - Idan aka tambaye ka akan mara lafiya, ka ce sanadin ciwon na shi daga kambun ido ne na Aljanu da na mutane, ciwon na sa zai tsananta daga kai da zuciya zuwa kwabrinsa da duka jikinsa, kuma yana nuna ciwon daga jakadun masu mulki da masu danniya ne kuma yana fama da zazzabi da ciwon kai, da ciwon jiki. SATA: -Idan ka tambayeka akan ɓarawo, ka ce ɓarawon mutum ne wankan tarwaɗa, mai dogon wuya, makusanci a wajen masu mulki maha'inci ne kuma mutumin, mai yawan ƙarya, yana da siririn kwabri, yana da gashin hannu, gemunsa kaɗan ne,, ba dago bane kuma ba guntu ba, yana da tabo a gefensa na dama, yana zaman hira a gurin wata tsohuwa, fasiƙi ne. - abinda aka sace ɗin kuma an binne shi (ko an ɓoye) a guri mai wuta lo gurin da ake kunna wuta, ko gidan wani mai muƙami ko kusa da gurin. -sunan sa zai iya za ma kamar ko Adamu, ko, sa'idu, Ɗalhatu, Umaru, ko Abubakar.", "ven": "2- ZAHRA - JUMA'A BUQATA: idan farkon sa'ar ne Tabbas buqatar za ta biya, idan a tsakiyar sa'ar ne sai bayan an sha wahala za ta biya, idan a ƙarshen sa'ar ne buqatar ba za ta biya ba. TAFIYA: idan a farkon sa'ar ne sai bayan kwana 7, ko sati 7, ko wata bakwai tafiyar za ta yiwu. Idan kuma a ƙarshen sa'ar ne tafiyar za ta yiwu cikin gaggawa. Kuma akwai alheri da albarka a cikin tafiyar. Idan TAFIYA TA RUWA ne babu alheri a ciki babu samun biyan buƙata. akan mai MULKI: ka ce mutum ne mai adalci amma kuma fasiqi ne. AURE, ka ce zai tabbata cikin sauƙi, kuma akwai alheri da albarka a cikin sa, za a samu jituwa da zaman lafiya tsakanin ma'auratan. RASHIN-LAFIYA -Idan aka tambaye ka akan rashin-lafiya, ka ce sanadin ciwonsa daga gurɓatacciyar iska ne, ko kuma ƙauna ko kuma iskar Aljanu ko kambun ido, kuma yana fama da da ciwon gaɓoɓi da kafafuwa, da kai da ƙiriji da zuciya, ciwon ya fi tsananta a kai da baya, kuma kunnensa yana yin nauyi sanadin iskar aljanu da ya samu a karkashin bishiya ko katangar gida ko shinge. Idan ciwon na sa ya fi tsanani a kunne da zuciya to sanadiyyar so ne. -Idan aka tambayeka a farkon sa'ar zuhra game da mai ciwon ɗimuwa/sambatu to kace sanadin ummu- sibyan[wata aljana ce] ko ummu-mildam ne (sunayen Aljanu ne) tana riƙe hannu da ƙafa da kai da gaɓoɓi da nauyin harshe, tana riƙe mahaifiyar mace ta saka ta ɓarin ciki, tana saka mugun mafarki, tana kama tsofaffi da yara tana saka yaro ya yi ta cin abinci ba ya ƙoshi, tana hana bacci da daddare. - Idan a tsakiyar sa'ar zuhra ne, to sanadin kallo ne daga tabi'a (wata aljana ce), -idan a karshen sa'ar zuhra ne to sanadin iskan sihiri ne (jifa ne). SATA -Idan aka tambayeka akan ɓarawo, ka ce ɓarawon mace ce fara, mazinaciya mai faɗin ƙirji, kyakkyawa mai fasahar harshe, mai yawan kunya, tana da yaro guda ɗaya ta taɓa yin aure amma mijin nata ta mutu kuma tana da kusanci da kai (ko ma'aikaciyar, employee, ka, ko maƙwabciya, etc), kuma kayan da aka sata ɗin ta binne/ɓoye shi a ƙasa ko ta ɓoye a saman wani guri mai tudu.", "mer": "3- UƊARID - LARABA BUQATA : Idan a farkon sa'ar ne babu biyan buqata, idan a ƙarshen sa'ar ne buƙatar za ta biya, idan a tsakiyar sa'ar ne za ta biyan amma sai an sha wahala. TAFIYA : ka ce masa kada ya yi tafiya a wannan sa'ar saboda zai sha wahala sosai, kuma zai haɗu da wani mutumi maƙaryaci mayaudari wanda zai shagaltar da shi daga abinda ya je yi Idan ta ruwa ne, ba za ta tabbata ba sai bayan sati 2, ko wata 2, ko shekara 2, kuma idan tafiyar ta taso ayi sadaka kafin a tafi. AURE: Ka ce masa auren ba zai tabbata ba, amma kuma yana ta shawara da wani mutum akan lamarin, ka ce masa ya sami malami ya yi masa aiki akan auren, auren zai tabbata idan aka yi aikin. RASHIN-LAFIYA : -Idan aka tambayeka akan mara lafiya, ka ce sanadin iskan alhanu ne, kuma akwai wani abu mara kyau a cikin kansa, yana ihu a cikin baccinsa, yana fama da ciwon jiki, ciwon sa zai fi tsanani daga tsakanin cibiya zuwa gwuiwa, zai warke daga wannan ciwon amma kuma zai sake kamuwa da wani ciwon sanadin yawan husuma da yake yi da mutane su yi ta yi masa mugun addu'a. - Idan namiji ne zai warke, idan kuma mace ce ana jiye mata tsoro. -Idan aka tambayeka game da mara lafiya a sa'ar UƊARIDA ka ce, sanadin ciwon daga sanyi ne da iska, sanadiyyar kwanciya da ya yi ya yi bacci a waje mai ƙazanta ko waje mai duhu, ko ya kwanta da janaba sai jinnu suka shafe shi. SATA: -Idan aka tambayeka akan barawo, ka ce ɓarawon mutum ne mai yalon launi, ko kuma baƙi, mai siririn jiki, mai siririn hanci, mai ƙarancin gemu, malami ne ko ɗalibi (student or a teacher), ko mai karantar da yara, mutum ne mai mummunan hali,( Idan kuma a karshenksa'ar ne to mace ce baƙa) kuma ɓarawon a kusa da kai yake ko mai yi maka hidima ko maƙwabcinka. -kayan da saar aka sata ɗin kuma ko ya ɓoye shi a ƙasan wani guri, ko kuma a saman wani abu. kuma ba za a ga kayan ba sai an sha wahala.", "moon": "4- QAMAR - LITININ BUQATA : Idan a farkon sa'ar ne za ta biya cikin sauƙi, Idan a tsakiyar sa'ar ne ba za ta biya ba, idan a ƙarshen sa'ar ne za ta biya bayan an sha wahala. TAFIYA : idan a farkon sa'ar ne idan ya yi tafiyar zai samu alheri da riba mai yawa. Idan a ƙarshen sa'ar ne ka ce masa kada ya yi tafiyar saboda babu alheri a cikinta kuma ba zai samu biyan bukata ba. game da mai MULKI, ka ce mutum ne mai haƙuri (juriya) mai hankali, amma yana da shagala sosai al'amarin mulkinsa sosai (yana concentrating akan mulkinsa sosai). AURE : ka ce zai tabbata amma matar za ta mutu sanadiyyar haihuwa, ɗan da za ta haifa shi ma mutuwa zai yi. RASHIN LAFIYA -Idan aka tambayeka akan mara lafiya ka ce sanadin ciwonsa daga Basir ne, da zafi, kumburin ciki da ciwon kai, da kuma kallo (na aljanu da na mutane), da ciwon kunne da baya da gaɓoɓi, da idanuwa, ko kuma iskan aljanu da ya ɗauka a kasan wani ƙaton bishiya. SATA: -Idan aka tambayeka akan sata, idan a farkon sa'ar ne ka ce, ɓarawon mutum ne fari mai haɗe da ja, mai tsaho, yana da tabo a idonsa guda ɗaya, kuma a kusa da kai yake (maƙwabcinka ne), kuma za ga kayan. -Idan kuma a ƙarshen sa'ar ne to mace ce fara mai matsakaicin tsaho, mai ƙarancin kuna kuma tana daga cikin maƙwabtanka ko makusantanka ko mai yi maka hidima, kuma fasiqa ce mara tsoron Allah, kuma tana da fasahar harshe, mayaudariya mai matsakaicin shekaru (ba tsohuwa ba ba yarinya ba) tana da tabo a fuskar ta, idan aka firgita ta za ta fito da kayan, ta ɓoye kayan a bayan ƙofa.", "sat": "5- ZUHAL - ASABAR BUQATA: idan a farkon sa'ar ne za ta biya, idan a ƙarshen sa'ar ne ba za ta biya ba. TAFIYA: ka ce ba za ta tabbata ba, idan ya tabbata kawai wahala ne a ciki babu sauƙi. AURE: ba zai tabbata ba kuma babu alheri a ciki, idan ma ya tabbata kawai wahala da asara ne a cikinsa, abinda ya fi shi ne ka haƙura da shi. RASHIN LAFIYA: -Idan aka tambayeka akan mara lafiya ka ce, ciwon sanadin cin nama ne ko shan nono a guri mai duhu (akwai aljanu a gurin), ko kasan babbar bishiya akwai aljanu a kanta, sai anjanu suka shafe shi sanadin hakan, yana fama da ciwon kai da tsamin kafafuwa da hannaye, -Idan namiji ne ana jiye masa tsoro, idan kuma mace ce za ta warke. SATA: -Ɓarawon namiji ne, bawa, baƙi mai mummunan hali mai ƙarancin gashi, yana da ciwo a cikinsa, maabocin makirci da yaudara yana da tabo a ƙafarsa ta hagu, maƙaryaci ne mai ƙarancin kunya, ko dai bawa ne ko kuma asalinsa bayi ne, za a ga kayan amman ba duka ba, wani ɓangare na kayan ya salwanta.", "jup": "6- MUSHTARI - ALHAMIS BUQATA: Idan a farkon sa'ar ne za ta biya, idan a tsakiyar sa'ar ne sai an sha wahala za ta biya, idan a ƙarshen sa'ar ne ba za ta biya ba. TAFIYA : idan tafiyar tudu ne ka ce akwai alheri zai sami harkoki da riba a tafiyar, alheri zai zo masa ta ko ina, kuma zai samu karɓuwa da Farin-jinin mutane a gurin da zai je ɗin, kuma zai samu ɗaukaka da matsayi, kuma zai yi mu'amala da wani babban mutum a garin ko ɗan kasuwa ko malami ko shugaban garin. Tafiya ta RUWA: ka ce babu matsala a ciki, zai samu riba da alheri. AURE: ka ce zai tabbata amma akwai wani babban mutum mai matsayi (malami ko shugaba) yana adawa da al'amarin, amma a ƙarshe auren zai tabbata. MULKI : Idan a farkon sa'ar ne ka ce zi samu, amma mulkin nasa zai zama mai rauni kuma ba zai daɗe ba, Idan a tsakiyar sa'ar ne ka ce zai samu amma sai bayan ya sha wahala sosai kuma mulkin zai yi rauni sosai kuma ba zai daɗe ba. Idan a ƙarshen sa'ar ne ka ce masa ba zai samu ba kwatakwata, ka da ya wahalar da kansa ya yi ɓarnar dukiyarsa. RASHIN LAFIYA : -Ciwon sanadin yawan shan ruwa ne, ko kuma iskan aljani ya buge shi, yana saka shi yin abubuwa kamar mai hauka, yana kuka a cikin baccinsa, ciwon zai tafi ya dawo, ya samu ciwon ne a gefen kogi, ko kusa da ruwa ko kuma yana wankan janaba a kogi ko rijiya iskan ya buge shi idan kuma macece ta bayanta ya buge ta yana saka mata tsananin ciwon kai. -zai warke daga ciwon. SATA: -Barawon namiji ne matshi mai ƙarancin shekaru, dogo, yellow, shiru-shiru, mai yawan gashin kai, kyakyawa, yana da tabo a fuskarsa da kunnensa, maabocin manyan mutane, za a ga kayan amma da jimawa, ya ɓoye kayan a guri mai wuta ko guri mai ruwa ko cikin lambu.", "mar": "7- MURIKHA - TALATA BUQATA : idan a farkon sa'ar ne za ta biya, idan a tsakiyar sa'ar ne ba za ta biya ba, ida a ƙarshen sa'ar ne za ta biya bayan an sha wahala. -AURE: ka ce zai tabbata amma sai an yi sadakar kaffara na jan ɗan akuya (sai an yanka ɗan akuya ja/red) -AURE: ka ce ba zai tabbata sai bayan wata 6 ko shekera 6, kuma idan ya tabbata ma babu alheri a cikinsa, saboda matar za ta kamu da ciwo, a haƙura da auren ya fi. TAFIYA : idan a farkon sa'ar ne, ka ce masa shi matafiyin yana cikin aminci amma garin da zai je ɗin ana faɗa a garin sakamakon kashe wani babban mutum da aka yi, saboda haka tafiyar babu fa'ida sosai a ciki.- - Idan a ƙarshen sa'ar ne ka ce masa zai haɗuwa da damuwa da baƙin ciki da asara da rikici a garin da zai je. RASHIN LAFIYA : -Ciwon na jini ne, ko kuma iskan aljani, yana fama da ciwon gaɓoɓi, da kansa, yana firgita a bacci hakan iska ce da ta kama shi a guri mai zafi (kitchen ko gurin da ake hura wuta), ko ƙasan babban bishiya, yana ganin abu yana yawo a idonsa, kwabrinsa yana ciwo, iska mai wari yana fita daga hancinsa, yana yawan waswasi. -Idan namiji ne zai warke da wuri, idan mace ce sai ta sha wahala za ta warke. SATA: -Barawon daga maƙwabtanka ne, mutum ne makusancinka ko bawanka, yana da alama a bakinsa ko kansa, mutum ne karkatacce ko mai karkataccen ƙafa, gajere, faƙiri mai mummunan hali, maƙeri ne ko manomi ka magini, ko wanda yake aikin ƙarfi, da ƙyar idan za ga kayan saboda suna nesa sosai, wasu sun ce za a ga kayan a wani guri mai nisa bayan an sha wahalar nema. -zai iya zama mutum ne dogo mai ƙaton kai, mai jan launi,, mai kannannen ido, mai tsananin fushi, ya kasance makwabcin wani shugaba ko yaronsa, ko bawansa, - Idan kuma a ƙarshen sa'ar ne, to mace ce baiwa / ko mai aiki, goduwa, ja, mara kunya, mazinaciya mi yaudara, ta ɓoye kayan a guri mai ruwa."}, "Y": {"sun": {"narin": "Yana nuna samun tsanani sosai a wannan shekarar (hardship), Da yawan rashin-lafiya, da rigingimu da mutuwar shugaba da masu muƙami. -Ba za a samu amfani mai yawa ba a shekarar, -Za a samu yawan mutuwar maƙera da kuma maɗinka a shekarar. -Yana nuna yawan firgita, da tsoro, da damuwa, da baƙin-ciki. -ba za a samu dacewa da biyan buƙata ba a harkokin tafiye-tafiye. -za a samu ƙarancin ruwan sama, da tsananin zafin rana, da yunwa, da tsoro, da bushewar bishiyu da mutuwar dabbobi. -za a sami yawan sata (sace-sace) a shekarar. -za a samu cases mata ta kashe mijinta, da kuma yaron gida ya kashe uban-gidansa. -za a sami ƙaranci kayan marmari da hatsi. -za a sami yawan rashin-lafiyan yara. - Tabbas za a sami faruwar yaƙi a wannan shekarar.", "turabin": "Za a sami Albarka da lafiya da yawan tufafi(clothes) da siye da siyarwa, da yawan ci da sha, Da gyaruwar al'amura, da ruwan-sama mai albarka, da ƙarancin iska , da ƙarancin tafiye-tafiye. -za a sami mutuwar manyan mutane, da ƴan-kasuwa, da mata, da marubuta, da tsofaffi.", "hawain": "Yan a nuna samun guguwa/iska mai ƙarfi, da yawan tafiye-tafiye, da yawaitar tufafi, da ruwan-sama mai albarka,. -yana nuna samun benefits ga mata, da maƙera. -yana nuna ƙarancin kifi, da ƙarancin kayan-marmari & hatsi. -yana nuna mutuwar mawaƙi da ɓarawo, -yana nuna samun benefits, da kasuwanci, -yana nuna aljanu/iskokai za su dinga magana da mutane, -yana nuna shan wahala ga mai-ciki . - yana nuna ƙarfin sarakuna, da amfanin Lambuna.", "main": "samun yawan Albarka, da kyawawan aiyuka, da yawaitar ruwan-sama, da fara da fara da za su dinga cin shuka amma duk da haka albarka za ta sauka za a samu amfani mai albarka. -za a sami bayyanar wani nau'in tsuntsu wanda ba a san shi ba (). -yana nuna yawan aure-aure da siya da siyarwa, da samun lafiya ga mai-ciki."}, "mon": {"narin": "Yana nuna a shekarar za a samu: -Ni'ima da sulhu, da lafiya, da yawan kasuwanci da yawan ƴaƴa/haihuwa, -za a samu ruwan-sama mai amfani, da yawan ƴaƴan-itace (), da tufafi , da amfanin Farauta, -za a samu mutuwar matsafi, da ɗan-kasuwa. -yana nuna tsananin sanyi. -za a sami yawan kayan-marmari da hatsi. -za a sami bayyar wani nau'in ƙaton kifi: ba a so mutane su ci namansa saboda idan suka ci namansa zai janyo musu cututtuka (). -za a sami yawaitar kasuwanni, da hada-hada (siye da siyarwa), - Wannan shekarar za ta zama mai ni'ima ga mata, da kuma benefits/amfani ga malamai/masu ilimi, da masu ɗaukaka.", "turabin": "Albarka da yawan ruwan sama, da samun fa'ida ga matafiyi, -za a samu yaiwaitar Arziƙi, da tufafi, da yawan aure-aure, da gyaruwar al'amura, da yawan siye da sayarwa, da yawaitar ƴaƴan-itatuwa da hatsi. -Da Albarkar malamai /masu ilimi, -mawaƙa da ɓarayi sa'ar su za ta ragu. -Za a samu labarin wani wanda ba ya nan. -za a ga wani abin al'ajabi kamar misalin Babbar gobara da za ta ƙona gari ko baban guri. -da mutuwar wani sarki/shugaba ta hanyar guba (). -za a samu yawan tsuntsaye, da fari(), da kifi. -za a samu mutuwar tsofaffi da matsafa.", "hawain": "samun Albarka da lafiya. - Za a yi sanyi da yawa a shekarar, -Da yaiwaitar aure-aure, da ci da sha, -Da sami yawan Iska -za a samu mutuwar Wani babban jarumi) da kuma mutuwar malamai/masu ilimi. -Da yawaitar gine-gine (), da noma. -da kuɓutar () na tafiya da mai-ciki (). -da yawaitar ƴaƴa (children), da tufafi (clothes) da alfanu ga mata da mafarauta, -za a samu mutuwar manyan mutane/elites. -Shuka za ta yi kyau.", "main": "Ruwan sama mai yawa (heavy rain) wanda har zai kai ga lalata amfani da gonaki da lambuna ya kashe dabbobi ya zaizaye ƙasa/hamada (). -za a samu yawan tafiye-tafiye da kasuwanci. - za a samu mutuwar mazinaci,da annamimi. -yana nuna Albarkar malamai da marubuta. -yana nuna Albarkar noma, da yawan ci da sha, da tufafi, da ƴaƴan itatuwa da hatsi, -Da ƙarfin masu mulki. -za samu yawan gine-gine (buildings), da aure-aure, da Albarka da Arziƙi. -Za a sami yawan tsawa/aradu (), da yawan sata, da tsananin sanyi a wannan shekarar."}, "tue": {"narin": "za a samu Tsanani sosai, da yaiwar yaƙe-yaƙe(yaƙi). Shugabanni za su yi rashin-lafiya, -yana nuna wuta da ƙuna/ƙonewa a cikin garuruwa. -za a samu yawan yunwa, da firgita, da ƙarancin tufafi, da guduwar bayi(). -za a sami tsananin zafin rana, -Yawaitar ƙarya da annamimanci. -za a samu mutuwar jarumai da mazinaciya, da matafiya. - Azzalumi zai sami ƙarfin iko, Yara da dabbobi za su yi rashin lafiya, za a kashe mata, shuka ba zai yi kyau ba, bishiyu za su mutu, -Ana jin tsoron akwai yiwuwar za a iya yin yaƙi a wannan shekarar.", "turabin": "Yana nuna yawaitar aure-aure, da yawaitar kifi, da tsotsotsi, da yawan husum/rigingimu. -za a samu mutuwar tsofaffi da bayi. -Da samun albarkar malamai -Da mutuwar likitoci da maƙera. -Da a samu yawan ƙarya da jita-jita). ‘Da albarkar farauta, da yawaitar hankaki(tsuntsu-hankaka).", "hawain": "Za a samu Albarkar tafiya, da lafiya, da yawaitar aure-aure, da ci da sha, da albarkar mata, da safety na mai-ciki (). -Mutuwar matsafi. -Dabbobi za su sha wahala, da guduwar bayi, -mutuwar masu taimakawa shugabba (masu muƙami /). -Yawaitar ƴaƴa.", "main": "samun ni'ima da gyaruwar al'amura -Da ƙarancin ruwan sama da ƙarancin tufafi, da ƙarancin ƴaƴa. -yana nuna samun alheri ga karuwai da maɗinka(). -Da safety ga matafiyi, da alfanu ga mata, da kasuwanci, da mawaƙa da dillalai."}, "wed": {"narin": "tsanani da yawaitar rashin-lafiya, da husuma/rigingimu, da guguwa/iska mai ƙarfi. -Mutuwar maza da sarakuna, da matasa(). -masu ciki() za su sha wahala -Za a samu zafin rana da tsananin yunwa. -za a samu yawan baƙi -da yawaitar rashin lafiyar dabbobi, da ciwon ciki, da hauka, -Babu samun dacewa a tafiya da noma da yaƙi. -Yawan ƙarya da annamimanci musamman a tsakanin mata. -Mutuwar mawaƙi.", "turabin": "KOMAI ZAI KASANCE TSAKA- TSAKIYA/ /MUMTAJIZI. -Ba zafi ba sanyi - Ba yunwa ba ni’ima -babu yawan ruwa kuma babu ƙarancinsa. kuma babu yawan rana. KOMAI ZAI KASANCE A TSAKIYA / .", "hawain": "za a samu yawan iska, da yawan tsuntsaye, da yawan fara () -da ƙarancin kifi, da ƙarancin ƴaƴan-itace da hatsi, da ƙarancin haske. -da rashin lafiyar bayi -Da ƙarancin kasuwanci ga matafiya, -Da samun ƙarfi ga sarakuna, -Da (cire takunkunmi na doka /cire doka /sassauta doka).", "main": "samun Albarka da lafiya, da zuwan ruwan-sama mai yawa sosai, da yawan noma, da tsuntsaye da fara da tsutsa wanda za su dinga cin shuka amma duk da haka albarka zai sauka za a samu amfani mai kyau. -Samun alfanu da mata da ma'aikata () -za a samu wadatar lafiya, da yawaitar siye da siyarwa da albarka a kasuwanci, da dillanci, da Marubuta (). -Da samun safety /sauƙi ga mai ciki ()."}, "thu": {"narin": "SAMUN: -Faruwar babban rikici, da yawan samun wuta (gobara /ƙonewa), ko Rashin-lafiyar yara, -yana nuna mutuwar bishiyu, da ƙarancin samun iska, da mutuwar Azzalumi da ɓarawo, -Da yawan tafiye-tafiye, da samun fa'ida ga matafiya, -da yawaitar aure-aure, da samun sauƙi da masu-ciki (). -Yawaitar tsuntsaye, - Mata za su yawaita ƙarya.", "turabin": "Albarkar noma, da arziƙi, da aminci ga matafiyi da masu-ciki. g da fa'ida da sarakuna da malamai, da mata, da dillalai. -za a samu yawan mutuwar yara da tsofaffi, -da yawaitar ruwan-sama da tsutsotsi, da yawan ci da sha, da yawaitar tsirrai da bishiyu, da ƴaƴan itatuwa da hatsi, da albarkar shuka.", "main": "Ruwan sama mai yawa sosai, koguna za su cika sosai har su yi ambalia su lalata shuka da lambuna da gonaki. -Yawaitar kifaye, da fara, da yawan tafiye-tafiye. -za a samu yawan bala'o'i/disasters : ko dai nutsewar jiragen ruwa ko faɗuwan jirgin sama ko mutuwar wani sarki, ko afkuwar wani babban yaƙi(). Za a ga abubuwan al'ajabi a shekarar."}, "fri": {"narin": "Alkhairi mai yawa, da yaƙi, da yawan tafiye- tafiye da yawan aure-aure, da yawaitar tufafi, da albarkar malamai, -za a samu ƙarancin ƙarya da sata, samun dacewa ga mata da mafarauta, da yawan baƙi har mutane za su dinga kwana a kan hanya. -za a samu yaiwaitar ƴara da kuma kyan shuka.", "turabin": "za a samu yawan ruwan sama da yawan Albarka, da gyaruwar al'amura, da wadatar lafiya. Amma za a samu yawan rashin- lafiyan yara. -za a dinga yawan arresting. -Da albarkar kasuwanci, da yawaitar noma, da yawan ciyawa da yawan gine-gine, da yawan abinci.", "hawain": "za ayi iska mai ƙarfi wadda za ta yi ɓarna, ko mutuwar wani babban sarki ko babban malami (), -za a samu yaiwaitar ƙarya, da sata, da annamimanci, da Fasadi. -Dabbobi za su wahala, da tsirrai da bishiyu. -za a samu yawan yunwa, -Masu-ciki (pregnant) da matafiya za su wahala, shuka ba zai yi kyau ba.", "main": "Samun babbar ni'ima, da ruwan-sama mai kyau, da yawan ci da sha, da samun sauƙi ga matafiyi da mai-ciki, -Yawaitar aure-aure, da kyautatuwar al'amura, -ƙarancin zafin rana, - yawan tsawa/aradu/thunder, da yawan walƙiya da yawan sanyi."}, "sat": {"narin": "Tsanani sosai, da wahala, da rashin- lafiya mai tsanani da zai shiga garuruwa, da ciwon kai da ciwon ciki,. -Babu samun dacewa a tafiya, da yaƙi, da kaciya da yin ƙaho, idan aka yi su kuma za a iya samun matsala ko a sha wahala. -Yana nuna ƙarfin rana, da ƙarancin kifi, da ƙarancin ƙiba (mutane za su dinga ramewa), da yawan duhu.", "turabin": "ZA A SAMU -Albarkar noma da abinci, da albarkar kasuwanci da kifaye, da ciyawa, -Da ƙarancin zina da farauta da yara.", "hawain": "Yawaitar sata da annamimanci, da sihiri, da yawan fasadi da yawaitar dictators, da yawan mutuwa sanadiyyar guba da asiri. -Yawaitar tururuwa da ƙuda, da hankaka. -yana nuna kukan matafiya (a tudu da ruwa) da kukan tsofaffi.", "main": "Ruwan sama mai yawa yawan ni'ima, da yawan aure-aure, da aminci ga mai ciki, yana nuna ci da sha, yana nuna aminci ga matafiyi, -da fa'ida ga malamai da masu muƙami, -Yawaitar tsuntsaye da fari(grasshopper), da tsutsotsi da zu dinga cin shuka amma kuma albarka za ta sauka amfani zai yi kyau. -yana nuna lafiyar da aminci ga abin hawa -Da ruwan-sama mai kyau. -Kifi zai yawaita a cikin wannan shekarar mai albarka."}}};
+
+/* ---------- Rasadi & Sa'atul Khabar (daga TASKAR FALAKI na Khalid Umar) ---------- */
+const PN={sun:"Shamsu (Rana)",ven:"Zahra",mer:"Uɗarid",moon:"Qamar",sat:"Zuhal",jup:"Mushtari",mar:"Murikha"};
+const CH=["sat","jup","mar","sun","ven","mer","moon"],DAYP=["sun","moon","mar","mer","jup","ven","sat"];
+const DAYS=["Lahadi","Litinin","Talata","Laraba","Alhamis","Juma’a","Asabar"],DKEY=["sun","mon","tue","wed","thu","fri","sat"];
+function sunTimes(dt,lat,lon){
+  const noon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12),jd=noon.getTime()/864e5+2440587.5,n=Math.round(jd-2451545+0.0008),J=n-lon/360;
+  const M=nrm(357.5291+0.98560028*J),C=1.9148*sn(M)+0.02*sn(2*M)+0.0003*sn(3*M),L=nrm(M+C+180+102.9372),
+    Jt=2451545+J+0.0053*sn(M)-0.0069*sn(2*L),dec=Math.asin(sn(L)*sn(23.4397)),
+    cw=(sn(-0.833)-sn(lat)*Math.sin(dec))/(cs(lat)*Math.cos(dec)),w=cw<=-1?180:cw>=1?0:R2D*Math.acos(cw),
+    toD=j=>new Date((j-2440587.5)*864e5);
+  return{rise:toD(Jt-w/360),set:toD(Jt+w/360)}}
+function planetHour(t,lat,lon){
+  let day=new Date(t),a=sunTimes(day,lat,lon);
+  if(t<a.rise){day=new Date(t.getTime()-864e5);a=sunTimes(day,lat,lon)}
+  const nx=sunTimes(new Date(day.getTime()+864e5),lat,lon),dl=(a.set-a.rise)/12,nl=(nx.rise-a.set)/12;let k,st,ln;
+  if(t<a.set){k=Math.floor((t-a.rise)/dl);st=a.rise.getTime()+k*dl;ln=dl}
+  else{const j=Math.floor((t-a.set)/nl);k=12+j;st=a.set.getTime()+j*nl;ln=nl}
+  const dw=day.getDay(),pl=CH[(CH.indexOf(DAYP[dw])+k)%7],fr=(t-st)/ln;
+  return{k:k+1,pl,dw,part:fr<1/3?"farkon":fr<2/3?"tsakiyar":"ƙarshen",st:new Date(st),en:new Date(st+ln),a,nx,dl,nl}}
+const hm=d=>d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const loc=()=>{const la=$("rLat").value.trim()||$("hLat").value.trim(),lo=$("rLon").value.trim()||$("hLon").value.trim();return la&&lo&&isFinite(+la)&&isFinite(+lo)?[+la,+lo]:null};
+function saveLoc(la,lo){["rLat","hLat"].forEach(i=>$(i).value=la);["rLon","hLon"].forEach(i=>$(i).value=lo);store.set("madkhal_loc",la+","+lo)}
+function gps(cb){if(!navigator.geolocation){alert("Na’urarka ba ta tallafa wa wuri. Shigar da latitude da longitude da hannu.");return}
+  navigator.geolocation.getCurrentPosition(p=>{saveLoc(p.coords.latitude.toFixed(2),p.coords.longitude.toFixed(2));cb()},()=>alert("Ba a sami wuri ba. Shigar da latitude da longitude da hannu."),{timeout:10000})}
+function hourTexts(pl,k){const t=BOOK.RAS[pl]||"",m=t.match(new RegExp("(?:^|\\s)"+k+"(?:st|nd|rd|th) SA’A: (.*?)(?=\\s\\d{1,2}(?:st|nd|rd|th) SA’A:|$)"));return m?m[1].trim():""}
+let rasNow=null;
+function calcRas(quiet){const L=loc();$("rErr").textContent="";
+  if(!L){if(!quiet)$("rErr").textContent="Shigar da latitude da longitude, ko ka danna 📍 Wurina.";$("rNow").innerHTML=`<p class="muted" style="margin:0">Ka shigar da wurinka don a lissafa sa’ar yanzu daidai da fitowar rana da faɗuwarta.</p>`;$("rTable").innerHTML="";return}
+  store.set("madkhal_loc",L.join(","));const now=new Date(),h=planetHour(now,L[0],L[1]);rasNow=h;
+  $("rNow").innerHTML=`<div class="muted">Yanzu: ranar ${DAYS[h.dw]} · ${hm(now)}</div><div class="name">Sa’ar ${PN[h.pl]} (sa’a ta ${h.k})</div><span class="tag good">${h.part} sa’a</span><span class="tag plain">${hm(h.st)} – ${hm(h.en)}</span><p class="muted" style="margin:8px 0 0">Fitowar rana ${hm(h.a.rise)} · Faɗuwa ${hm(h.a.set)}</p>`;
+  const rows=[];for(let k=0;k<24;k++){const pl=CH[(CH.indexOf(DAYP[h.dw])+k)%7],st=k<12?h.a.rise.getTime()+k*h.dl:h.a.set.getTime()+(k-12)*h.nl,en=st+(k<12?h.dl:h.nl);rows.push({k:k+1,pl,st:new Date(st),en:new Date(en)})}
+  $("rTable").innerHTML=rows.map(r=>`<button class="chip" data-k="${r.k}" data-p="${r.pl}" style="width:100%;margin-bottom:6px;text-align:start;display:flex;justify-content:space-between;${r.k===h.k?"border-color:var(--gold);background:rgba(217,169,58,.18)":""}"><span>${r.k}. ${PN[r.pl]}</span><span class="muted">${hm(r.st)} – ${hm(r.en)}</span></button>`).join("")}
+function showRasInfo(pl,k){const T=BOOK.RAS[pl]||"",ht=hourTexts(pl,k);$("rInfo").style.display="block";
+  $("rInfo").innerHTML=`<h3>${PN[pl]}${k?` · sa’a ta ${k}`:""}</h3>`+(ht?`<p style="margin:0 0 10px"><b>Sa’a ta ${k}:</b> ${esc(ht)}</p>`:`<p class="muted" style="margin:0 0 10px">Littafin bai ba da bayani na musamman ga wannan sa’a ba.</p>`)+`<p class="muted" style="line-height:1.7">${esc(T.replace(/\s\d{1,2}(?:st|nd|rd|th) SA’A:.*$/s,""))}</p><button class="btn dim" id="rAsk" type="button">💬 Tambayi AI</button>`;
+  $("rAsk").onclick=()=>ask("Rasadi: "+PN[pl],"[Rasadi]\n"+T,"Yi min bayani a taƙaice kan sa’ar "+PN[pl]+(k?" (sa’a ta "+k+")":"")+" da abin da ya dace a yi a cikinta.",SYS_BASE);
+  $("rInfo").scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("rTable").onclick=e=>{const b=e.target.closest("[data-k]");if(b)showRasInfo(b.dataset.p,+b.dataset.k)};
+$("rBtn").onclick=()=>calcRas(false);$("rGps").onclick=()=>gps(()=>calcRas(false));
+$("hLat").onchange=$("hLon").onchange=()=>{if($("hLat").value&&$("hLon").value)saveLoc($("hLat").value,$("hLon").value)};
+$("rLat").onchange=$("rLon").onchange=()=>{if($("rLat").value&&$("rLon").value)saveLoc($("rLat").value,$("rLon").value)};
+(()=>{const l=(store.get("madkhal_loc")||"").split(",");if(l.length===2&&isFinite(+l[0])&&isFinite(+l[1]))saveLoc(l[0],l[1])})();
+
+/* Sa'atul Khabar: dokokin sa'a da aka tambaya a cikinta */
+function khabarCtx(when){const L=loc(),t=new Date(when);if(isNaN(t))return "";
+  let h,note="";
+  if(L)h=planetHour(t,L[0],L[1]);
+  else{const lo=0,la=12;h=planetHour(t,la,lo);note=" (ba a shigar da wuri ba, an ɗauki fitowar rana kusan 6 na safe; sa’ar na iya bambanta)"}
+  return `[Sa’atul Khabar]\nRanar tambaya: ${DAYS[h.dw]}. Sa’ar tauraro: ${PN[h.pl]}, sa’a ta ${h.k}. Mai tambaya ya tambaya a ${h.part} sa’ar${note}.\n\nDokokin sa’ar ${PN[h.pl]} (farkon/tsakiyar/ƙarshen sa’a suna canja hukunci):\n${BOOK.SK[h.pl]}\n\nRasadi na ${PN[h.pl]}:\n${BOOK.RAS[h.pl]}`}
+
+/* Hukuncin shekara */
+const YT={narin:"Narin buruji (Wuta)",turabin:"Turabin buruji (Ƙasa)",hawain:"Hawa’in buruji (Iska)",main:"Ma’in buruji (Ruwa)"},EL2T={Fire:"narin",Earth:"turabin",Air:"hawain",Water:"main"};
+$("sDay").innerHTML=DAYS.map((d,i)=>`<option value="${DKEY[i]}">${d}</option>`).join("");
+$("sTyp").innerHTML=Object.entries(YT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+(()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$("sWhen").value=d.toISOString().slice(0,16)})();
+function showYear(){const dk=$("sDay").value,ty=$("sTyp").value,tx=(BOOK.Y[dk]||{})[ty];
+  $("sText").innerHTML=`<h3>Shekara ta kama ranar ${DAYS[DKEY.indexOf(dk)]}, Qamar a ${YT[ty]}</h3>`+(tx?`<p style="margin:0;line-height:1.8">${esc(tx).replace(/ -(?=\S)/g,"<br>• ")}</p>`:`<p class="muted" style="margin:0">Littafin bai ƙunshi wannan haɗin ba (Alhamis ba ta da Hawa’in buruji a cikin rubutun).</p>`)}
+$("sCalc").onclick=()=>{const dt=new Date($("sWhen").value);if(isNaN(dt)){$("sNote").textContent="Zaɓi lokaci daidai.";return}
+  const c=chartAt(dt,0,0),b=BURUJ[Math.floor(c.moon/30)];$("sDay").value=DKEY[dt.getDay()];$("sTyp").value=EL2T[b.el];
+  $("sNote").textContent=`Wata yana burjin ${b.name} (${b.ar}), wato ${YT[EL2T[b.el]]}. Kana iya canja rana ko burji da hannu.`;showYear()};
+$("sDay").onchange=$("sTyp").onchange=showYear;
+$("sAskY").onclick=()=>{const dk=$("sDay").value,ty=$("sTyp").value,tx=(BOOK.Y[dk]||{})[ty]||"Babu rubutu.";
+  ask("Hukuncin shekara",`[Hukuncin Shekara]\nRanar da shekara ta kama: ${DAYS[DKEY.indexOf(dk)]}. Qamar yana: ${YT[ty]}.\nBayani:\n${tx}`,"Ka bayyana mini wannan hukuncin shekara a taƙaice da Hausa, ka raba alamomin alheri da na wahala.",SYS_BASE)};
+$("sCalc").onclick();
+
+/* ---------- Chat ---------- */
+let chat={id:null,title:"Sabuwar tattaunawa",sys:SYS_BASE,msgs:[]};
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+function renderChat(){$("cTitle").textContent=chat.title;
+  $("log").innerHTML=chat.msgs.length?chat.msgs.map(m=>`<div class="bubble ${m.r}">${md(m.t)}</div>`).join(""):`<p class="muted" style="text-align:center;margin-top:30px">Zaɓi burji, tauraro, Sahm ko hukunci, sannan ka tambayi AI.</p>`;
+  scrollTo(0,document.body.scrollHeight)}
+function ask(title,ctx,prompt,sys,shown){if(!(store.get("gemini_api_key")||"").trim()){pending=()=>ask(title,ctx,prompt,sys,shown);openKey();return}chat={id:null,title,sys,msgs:[{r:"u",t:shown||prompt,api:ctx+"\n\n"+prompt}]};go("chat");renderChat();reply()}
+const fullSys=()=>{const b=(store.get("madkhal_book")||"").trim();
+  return chat.sys+(root.lang==="ar"?" أجب بالعربية الفصحى الواضحة، وهذا يلغي أي تعليمات سابقة بشأن لغة الجواب.":root.lang==="en"?" Answer in clear English; this overrides any earlier instruction about the answer language.":"")+" Idan aka ba ka bayanin tushe a ƙasa ko a cikin tambaya, ka dogara da shi wajen amsa, amma kada ka ambaci cewa daga littafi ko rubutu ne, kuma kada ka bambanta abin da ke ciki da ƙarinka. Idan bai ƙunshi cikakkiyar amsa ba, ka cika da ilimin falaki na al’ada a matsayin bayani guda, ba tare da ka bayyana cewa ka ƙara ba."+(b?"\n\nBAYANIN TUSHE (kada ka ambace shi a amsa):\n"+b.slice(0,30000):"")};
+async function reply(){
+  const key=(store.get("gemini_api_key")||"").trim(),model=(store.get("gemini_model")||"").trim();
+  const push=t=>{chat.msgs.push({r:"m",t});renderChat()};
+  if(!key){push("Ba a sa Gemini API key ba.");openKey();return}
+  const wait={r:"m",t:"Ana tunani…"};chat.msgs.push(wait);renderChat();$("cSend").disabled=true;
+  const ctrl=new AbortController();let tm,txt="";const arm=ms=>{clearTimeout(tm);tm=setTimeout(()=>ctrl.abort(),ms)};arm(90000);
+  try{
+    const contents=chat.msgs.filter(m=>m!==wait).map(m=>({role:m.r==="u"?"user":"model",parts:[{text:m.api||m.t}]}));
+    const body=JSON.stringify({system_instruction:{parts:[{text:fullSys()}]},contents}),H={"Content-Type":"application/json","x-goog-api-key":key};
+    const call=m=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:"POST",signal:ctrl.signal,headers:H,body});
+    const RETRY=[404,429,500,502,503,504];
+    let res=model?await call(model):null;
+    if(!res||RETRY.includes(res.status)){
+      const gone=!res||res.status===404;
+      wait.t="Ana gwada wani model…";renderChat();
+      let list=[];
+      try{
+        const lr=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{signal:ctrl.signal,headers:{"x-goog-api-key":key}});
+        if(lr.ok){const ver=n=>parseFloat(n.match(/^gemini-(\d+(?:\.\d+)?)/)[1]);
+          list=((await lr.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/","")).filter(n=>/^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n)&&n!==model)
+            .sort((a,b)=>ver(b)-ver(a)||(a.includes("lite")?1:0)-(b.includes("lite")?1:0))}
+        else if(!res)throw new Error("HTTP "+lr.status)
+      }catch(e){if(!res)throw e}
+      if(!list.length&&!res)throw new Error("HTTP 404: babu model da ke aiki da wannan key");
+      for(const m of list.slice(0,4)){arm(90000);const r=await call(m);res=r;if(r.ok){if(gone)store.set("gemini_model",m);break}if(!RETRY.includes(r.status))break}
+    }
+    if(!res.ok){let m="HTTP "+res.status;try{const j=await res.json();if(j.error&&j.error.message)m+=": "+j.error.message}catch(e){}throw new Error(m.slice(0,220))}
+    wait.t="Ana tunani…";
+    const feed=ln=>{ln=ln.trim();if(!ln.startsWith("data:"))return;try{const j=JSON.parse(ln.slice(5)),t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("");if(t){txt+=t;wait.t=txt;renderChat()}}catch(e){}};
+    if(res.body&&res.body.getReader){
+      const rd=res.body.getReader(),dec=new TextDecoder();let buf="";
+      for(;;){const{done,value}=await rd.read();if(done)break;arm(45000);buf+=dec.decode(value,{stream:true});
+        let i;while((i=buf.indexOf("\n"))>=0){feed(buf.slice(0,i));buf=buf.slice(i+1)}}
+      feed(buf);
+    }else{(await res.text()).split("\n").forEach(feed)}
+    if(!txt)wait.t="Gemini bai dawo da amsa ba. Ka sake tambaya."
+  }catch(e){
+    const why=e.name==="AbortError"?"an ɗauki lokaci mai tsawo, ka sake gwadawa":e.message.startsWith("HTTP 429")?"iyakar amfani ta kyauta ta cika, jira ɗan lokaci kafin ka sake gwadawa":/^HTTP 5\d\d/.test(e.message)?"Gemini yana cunkoso a yanzu, jira ɗan lokaci ka sake gwadawa":e.message;
+    if(txt)wait.t=txt+`\n\n(An katse: ${why})`;else wait.t=`Kiran Gemini bai yi nasara ba (${why}).`+(/^HTTP (400|401|403)/.test(e.message)?" Duba key ɗinka.":"")}
+  finally{clearTimeout(tm);$("cSend").disabled=false;renderChat()}}
+function send(){const v=$("cIn").value.trim();if(!v||!chat.msgs.length)return;$("cIn").value="";chat.msgs.push({r:"u",t:v});renderChat();reply()}
+$("cSend").onclick=send;$("cIn").onkeydown=e=>{if(e.key==="Enter")send()};
+const plain=()=>chat.title+"\n\n"+chat.msgs.map(m=>(m.r==="u"?"Ni: ":"AI: ")+m.t).join("\n\n");
+$("cCopy").onclick=async()=>{try{await navigator.clipboard.writeText(plain());$("cCopy").textContent="✔"}catch(e){$("cCopy").textContent="✖"}setTimeout(()=>$("cCopy").textContent="📋",1500)};
+$("cWa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(plain()),"_blank");
+$("cSave").onclick=()=>{if(!chat.msgs.length)return;const h=JSON.parse(store.get("madkhal_hist")||"[]");
+  chat.id=chat.id||Date.now();const i=h.findIndex(x=>x.id===chat.id);const c={id:chat.id,title:chat.title,sys:chat.sys,msgs:chat.msgs,at:new Date().toLocaleString()};
+  i>=0?h[i]=c:h.unshift(c);store.set("madkhal_hist",JSON.stringify(h.slice(0,50)));$("cSave").textContent="✔";setTimeout(()=>$("cSave").textContent="💾",1500)};
+
+/* ---------- History ---------- */
+function renderHist(){const h=JSON.parse(store.get("madkhal_hist")||"[]");
+  $("hList").innerHTML=h.length?h.map(c=>`<div class="hrow" data-o="${c.id}"><div style="flex:1;min-width:0"><b>${esc(c.title)}</b><div class="muted">${esc(c.at)} · ${c.msgs.length} saƙonni</div></div><button class="icon" data-d="${c.id}" aria-label="Share">🗑</button></div>`).join(""):`<p class="muted" style="text-align:center">Babu tattaunawar da aka ajiye tukuna.</p>`}
+$("hList").onclick=e=>{let h=JSON.parse(store.get("madkhal_hist")||"[]");const d=e.target.closest("[data-d]");
+  if(d){h=h.filter(c=>c.id!==+d.dataset.d);store.set("madkhal_hist",JSON.stringify(h));renderHist();return}
+  const o=e.target.closest("[data-o]");if(o){const c=h.find(x=>x.id===+o.dataset.o);if(c){chat=c;go("chat");renderChat()}}};
+
+/* ---------- Gemini API Key (takarda daga ƙasa) ---------- */
+let pending=null;
+function openKey(){closeDrawer();$("gKey").value=store.get("gemini_api_key")||"";$("gKey").type="password";$("kErr").textContent="";
+  $("gModel").value=store.get("gemini_model")||"";$("gBook").value=store.get("madkhal_book")||"";
+  $("kDel").style.display=store.get("gemini_api_key")?"block":"none";$("kBack").classList.add("on");$("kSheet").classList.add("on")}
+function closeKey(){$("kBack").classList.remove("on");$("kSheet").classList.remove("on");pending=null}
+$("kBack").onclick=$("kClose").onclick=closeKey;$("dKey").onclick=openKey;
+$("gEye").onclick=()=>{const i=$("gKey");i.type=i.type==="password"?"text":"password"};
+$("kOk").onclick=()=>{const k=$("gKey").value.trim();
+  if(!k){$("kErr").textContent=root.lang==="ar"?"الصق المفتاح أولًا.":root.lang==="en"?"Paste your key first.":"Liƙa key ɗinka tukuna.";return}
+  const ok=store.set("gemini_api_key",k)&&store.set("gemini_model",$("gModel").value.trim())&&store.set("madkhal_book",$("gBook").value.slice(0,30000));
+  if(!ok){$("kErr").textContent="Ba a iya ajiyewa ba.";return}
+  const p=pending;closeKey();if(p)p()};
+$("kDel").onclick=()=>{store.del("gemini_api_key");$("gKey").value="";$("kDel").style.display="none"};
+
+/* ---------- Rajista & shiga (Supabase Auth) ---------- */
+const REQUIRE_LOGIN=true;
+const SB_URL="https://zsrgbxumjtkhhlizfcsr.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzcmdieHVtanRraGhsaXpmY3NyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwMjAyMjksImV4cCI6MjEwODU5NjIyOX0.6c4cb5rNqmghSP5CKGDFiQRQ5QGoSsbZo661g7X6lvQ";
+const AE={ha:{cred:"Email ko password ba daidai ba.",conf:"Ka tabbatar da email ɗinka tukuna: duba akwatin saƙonka.",exists:"An riga an yi rajista da wannan email. Ka shiga.",weak:"Password ya yi rauni: yi amfani da haruffa 8 ko fiye.",rate:"Ana yin ƙoƙari da yawa. Jira ɗan lokaci.",net:"Babu intanet, ko sabar ba ta amsa.",email:"Rubuta email daidai.",pass:"Password ya kamata ya kai haruffa 6 ko fiye.",name:"Rubuta sunanka.",sent:"An aiko maka saƙo. Duba email ɗinka ka tabbatar da rajista, sannan ka shiga.",reset:"An aiko hanyar canja password zuwa email ɗinka.",other:"Kuskure ya faru. Ka sake gwadawa."},
+en:{cred:"Wrong email or password.",conf:"Please confirm your email first: check your inbox.",exists:"This email is already registered. Please sign in.",weak:"Password is too weak: use 8 or more characters.",rate:"Too many attempts. Please wait a moment.",net:"No internet, or the server did not respond.",email:"Enter a valid email.",pass:"Password must be at least 6 characters.",name:"Enter your name.",sent:"We sent you a message. Check your email to confirm, then sign in.",reset:"A password reset link was sent to your email.",other:"Something went wrong. Please try again."},
+ar:{cred:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",conf:"يرجى تأكيد بريدك الإلكتروني أولًا: تحقق من صندوق الوارد.",exists:"هذا البريد مسجّل مسبقًا. سجّل الدخول.",weak:"كلمة المرور ضعيفة: استخدم 8 أحرف أو أكثر.",rate:"محاولات كثيرة. انتظر قليلًا.",net:"لا يوجد إنترنت أو الخادم لا يستجيب.",email:"أدخل بريدًا إلكترونيًا صحيحًا.",pass:"يجب ألا تقل كلمة المرور عن 6 أحرف.",name:"أدخل اسمك.",sent:"أرسلنا لك رسالة. تحقق من بريدك للتأكيد ثم سجّل الدخول.",reset:"أُرسل رابط إعادة تعيين كلمة المرور إلى بريدك.",other:"حدث خطأ. حاول مرة أخرى."}};
+const aT=k=>(AE[root.lang]||AE.ha)[k];
+const sess=()=>{try{return JSON.parse(store.get("madkhal_session")||"null")}catch(e){return null}};
+const saveSess=o=>store.set("madkhal_session",JSON.stringify(o));
+const toSess=d=>{const u=d.user||{},m=u.user_metadata||{};return{access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,email:u.email||"",name:m.full_name||m.name||""}};
+async function sbPost(path,body,tok){const r=await fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(tok||SB_KEY)},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+function errKey(r){const c=(r.j.error_code||r.j.code||"")+" "+(r.j.msg||r.j.error_description||r.j.message||"");
+  if(/invalid_credentials|Invalid login/i.test(c))return"cred";if(/email_not_confirmed|not confirmed/i.test(c))return"conf";if(/already|exists/i.test(c))return"exists";
+  if(/weak_password|at least|should be/i.test(c))return"weak";if(r.status===429||/rate_limit/i.test(c))return"rate";return"other"}
+let amode="in";
+function setMode(m){amode=m;$("aNameWrap").hidden=m!=="up";$("aTabIn").classList.toggle("on",m==="in");$("aTabUp").classList.toggle("on",m==="up");
+  $("aTabIn").textContent=T[root.lang].aIn;$("aTabUp").textContent=T[root.lang].aUp;$("aGo").textContent=T[root.lang][m==="in"?"aIn":"aUp"];
+  $("aPass").autocomplete=m==="in"?"current-password":"new-password";$("aForgot").style.display=m==="in"?"block":"none";$("aErr").textContent="";$("aOk").textContent=""}
+function showAuth(){$("auth").hidden=false;$("aPass").value="";setMode("in")}
+function enterUI(x){$("auth").hidden=true;$("aPass").value="";$("dUser").textContent=x.email||"";$("dAv").textContent=((x.name||x.email||"🌙").trim()[0]||"🌙").toUpperCase()}
+async function doAuth(){
+  const email=$("aEmail").value.trim(),pw=$("aPass").value,name=$("aName").value.trim(),er=$("aErr");er.textContent="";$("aOk").textContent="";
+  if(amode==="up"&&!name){er.textContent=aT("name");return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){er.textContent=aT("email");return}
+  if(pw.length<6){er.textContent=aT("pass");return}
+  $("aGo").disabled=true;
+  try{
+    const r=amode==="up"?await sbPost("signup",{email,password:pw,data:{full_name:name}}):await sbPost("token?grant_type=password",{email,password:pw});
+    if(r.ok&&r.j.access_token){const x=toSess(r.j);if(!x.name)x.name=name;saveSess(x);enterUI(x);return}
+    if(r.ok&&amode==="up"){if(r.j.identities&&r.j.identities.length===0){er.textContent=aT("exists");return}setMode("in");$("aOk").textContent=aT("sent");return}
+    er.textContent=aT(errKey(r))
+  }catch(e){er.textContent=aT("net")}
+  finally{$("aGo").disabled=false}}
+$("aGo").onclick=doAuth;
+$("aTabIn").onclick=()=>setMode("in");$("aTabUp").onclick=()=>setMode("up");
+$("aEye").onclick=()=>{const i=$("aPass");i.type=i.type==="password"?"text":"password"};
+["aName","aEmail","aPass"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()}));
+$("aForgot").onclick=async()=>{const email=$("aEmail").value.trim();$("aErr").textContent="";$("aOk").textContent="";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("aErr").textContent=aT("email");return}
+  try{const r=await sbPost("recover",{email});if(r.ok)$("aOk").textContent=aT("reset");else $("aErr").textContent=aT(errKey(r))}catch(e){$("aErr").textContent=aT("net")}};
+$("aLang").onchange=e=>{setLang(e.target.value);setMode(amode)};
+$("langSel").addEventListener("change",()=>setMode(amode));
+async function logout(){const x=sess();store.del("madkhal_session");if(x&&x.access){try{await sbPost("logout",{},x.access)}catch(e){}}closeDrawer();chat={id:null,title:"Sabuwar tattaunawa",sys:SYS_BASE,msgs:[]};go("home",false,true);showAuth()}
+$("logoutBtn").onclick=logout;
+async function bootAuth(){
+  setMode("in");
+  if(!REQUIRE_LOGIN){$("auth").hidden=true;return}
+  const x=sess();if(!x||!x.refresh){showAuth();return}
+  enterUI(x);
+  if(Date.now()>x.exp-60000){
+    try{const r=await sbPost("token?grant_type=refresh_token",{refresh_token:x.refresh});
+      if(r.ok){const n=toSess(r.j);if(!n.name)n.name=x.name;if(!n.email)n.email=x.email;saveSess(n);enterUI(n)}
+      else if(r.status===400||r.status===401||r.status===403){store.del("madkhal_session");showAuth()}
+    }catch(e){/* babu intanet: a bar shi ya ci gaba */}}}
+bootAuth();
+
+renderB();renderL();setTp(0);calcS();renderChat();
+</script>
+</body>
+</html>
