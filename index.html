@@ -10,9 +10,9 @@
     window.GEOMANCY_CONFIG = window.GEOMANCY_CONFIG || {
       SUPABASE_URL: "https://vpssdlkzymucwzvhudps.supabase.co",
       SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwc3NkbGt6eW11Y3d6dmh1ZHBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxNzU2MjgsImV4cCI6MjEwODc1MTYyOH0.dkPjMVMAvvBVpOk1OtNtsE1Xgh_n-RGpp0ZI2pi_W_8",
-      PAYSTACK_FN: "Paystack",   // sunan Edge Function na biyan kudi
+      PAYSTACK_FN: "gx-paystack", // sabon Edge Function na biyan kudin GEOMANCY
       ADMIN_FN: "admin-actions", // Edge Function na admin (sake saita password da sauransu)
-      COST_DEFAULT: 3            // credit nawa ake cirewa a kowace tambaya (3 = spend_credits; 4 idan an saka geomancy_extras.sql)
+      COST_DEFAULT: 4            // credit 4 a kowace tambaya (ana cirewa ta gx_charge a sabar)
     };
   </script>
   <meta name="theme-color" content="#0a1226">
@@ -1272,6 +1272,7 @@ ${takhtiSummary}`;
 
     function retryChat() {
       while (state.chat.length && state.chat[state.chat.length - 1].role === "error") state.chat.pop();
+      if (window.gxCloud && window.gxCloud.enabled && !window.gxCloud.canAsk()) { window.gxCloud.needCredits(); return; }
       if (state.chat.length) requestAiReply();
     }
 
@@ -2360,8 +2361,16 @@ window.addEventListener("DOMContentLoaded", () => {
    - Admin: RPC is_admin, admin_k_stats, admin_k_list_users, admin_add_credits, admin_k_list_payments
    ========================================================================= */
 const GX_CFG = Object.assign({
-  SUPABASE_URL: "", SUPABASE_ANON_KEY: "", PAYSTACK_FN: "Paystack", ADMIN_FN: "admin-actions", COST_DEFAULT: 3,
-  PACKAGES: [{ amount: 500, credits: 20 }, { amount: 1000, credits: 40 }, { amount: 2000, credits: 80 }, { amount: 5000, credits: 200 }, { amount: 10000, credits: 400 }]
+  SUPABASE_URL: "", SUPABASE_ANON_KEY: "", PAYSTACK_FN: "gx-paystack", ADMIN_FN: "admin-actions", COST_DEFAULT: 4,
+  // Farashin nuni ne kawai; ainihin farashin yana cikin gx-paystack (index.ts). A canza duka biyun tare.
+  PACKAGES: [
+    { id: "c20", amount: 1000, credits: 20 }, { id: "c40", amount: 2000, credits: 40 }, { id: "c60", amount: 3000, credits: 60 },
+    { id: "c100", amount: 5000, credits: 100 }, { id: "c200", amount: 10000, credits: 200 }, { id: "c400", amount: 20000, credits: 400 }
+  ],
+  PLANS: [
+    { id: "m1", amount: 3500, months: 1 }, { id: "m3", amount: 10000, months: 3 },
+    { id: "m6", amount: 19000, months: 6 }, { id: "m12", amount: 36000, months: 12 }
+  ]
 }, window.GEOMANCY_CONFIG || {});
 const GX_CLOUD = Boolean(GX_CFG.SUPABASE_URL && GX_CFG.SUPABASE_ANON_KEY);
 window.gxCloud = { enabled: GX_CLOUD };
@@ -2380,6 +2389,7 @@ if (GX_CLOUD) {
   let ME = null;                 // { profile, settings }
   let hasExtras = false;         // an saka geomancy_extras.sql?
   let blockedShown = false;
+  let ACCESS = { lifetime: false, expires_at: null, active: false };  // tsarin wata / dindindin
 
   // ---------- Dan karamin client na Supabase (ba tare da SDK ba) ----------
   const sb = {
@@ -2436,19 +2446,24 @@ if (GX_CLOUD) {
   }
 
   // ---------- Jiha ----------
-  const cost = () => (ME && ME.settings && ME.settings.cost_per_question) || GX_CFG.COST_DEFAULT;
+  const cost = () => GX_CFG.COST_DEFAULT;
+  const unlimited = () => Boolean(ACCESS.lifetime || (ACCESS.expires_at && new Date(ACCESS.expires_at) > new Date()));
   const credits = () => (ME && ME.profile && ME.profile.credits) || 0;
   const isAdmin = () => Boolean(ME && ME.profile && ME.profile.role === "admin");
 
   async function loadState() {
     const user = await sb.req("/auth/v1/user");
     if (!user || !user.id) { const e = new Error("unauthenticated"); e.status = 401; throw e; }
+    // Kyautar credit 8 ga sabuwar rajista (sabar tana bayarwa sau ɗaya kawai)
+    if (user.user_metadata && user.user_metadata.app === "geomancy") { try { await sb.rpc("gx_welcome"); } catch (e) {} }
     let row = {};
     try { const rows = await sb.select("profiles?select=*&id=eq." + user.id); row = (rows && rows[0]) || {}; } catch (e) { if (e.status === 401) throw e; }
     let admin = false;
     try { admin = (await sb.rpc("is_admin")) === true; } catch (e) { admin = false; }
     let extra = null;
     try { extra = await sb.rpc("gx_state"); hasExtras = true; } catch (e) { hasExtras = false; }
+    try { ACCESS = (await sb.rpc("gx_my_access")) || {}; }
+    catch (e) { if (e.status === 401) throw e; if (!ME || ME.profile.id !== user.id) ACCESS = {}; }
     const meta = user.user_metadata || {};
     const fallback = (user.email || "").split("@")[0];
     ME = {
@@ -2504,7 +2519,7 @@ if (GX_CLOUD) {
 
   function refreshUI() {
     const pill = gxEl("credit-pill");
-    if (pill) { pill.classList.toggle("hidden", !(ME && ME.profile)); gxEl("credit-pill-n").textContent = credits(); }
+    if (pill) { pill.classList.toggle("hidden", !(ME && ME.profile)); gxEl("credit-pill-n").textContent = unlimited() ? "∞" : credits(); }
     rebuildMenu();
     gxRefreshMenuUser();
     if (state.currentScreen === 3 && typeof renderChat === "function") renderChat(false);
@@ -2550,7 +2565,7 @@ if (GX_CLOUD) {
           if (pw !== pw2) return gxAuthError("Passwords biyun ba su yi daidai ba.");
           authBusy(true);
           // "name" ne manhajar Ramli Kiredit take karantawa; ana adana duka biyun
-          const r = await sb.req("/auth/v1/signup", { method: "POST", auth: false, body: { email, password: pw, data: { name: fullName, full_name: fullName, username } } });
+          const r = await sb.req("/auth/v1/signup", { method: "POST", auth: false, body: { email, password: pw, data: { name: fullName, full_name: fullName, username, app: "geomancy" } } });
           authBusy(false);
           if (r && r.access_token) { sb.save(sb.norm(r)); await afterLogin(true); }
           else authInfo(gxT3("An aika saƙo zuwa email ɗinka. Ka tabbatar da shi, sannan ka shiga.",
@@ -2631,7 +2646,7 @@ if (GX_CLOUD) {
   window.gxLogout = async function () {
     if (hasExtras) { try { await sb.rpc("gx_log_event", { p_event: "logout", p_ua: navigator.userAgent }); } catch (e) {} }
     try { await sb.req("/auth/v1/logout", { method: "POST" }); } catch (e) {}
-    sb.save(null); ME = null; hideBlocked();
+    sb.save(null); ME = null; ACCESS = {}; hideBlocked();
     gxCloseMenu(); gxCloseSheet(); gxCloseAdmin();
     const pill = gxEl("credit-pill"); if (pill) pill.classList.add("hidden");
     gxRefreshMenuUser(); rebuildMenu();
@@ -2653,7 +2668,7 @@ if (GX_CLOUD) {
     body.insertAdjacentHTML("afterbegin", `
       <button type="button" onclick="gxOpenCredits()" class="w-full mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 flex items-center justify-between">
         <span class="text-xs text-amber-100">${gxT3("Credit ɗinka", "Your credits", "رصيدك")}</span>
-        <span class="text-lg font-black text-amber-300">${credits()}</span>
+        <span class="text-lg font-black text-amber-300">${unlimited() ? "∞" : credits()}</span>
       </button>`);
     const em = gxEl("pf-email"); if (em) { em.disabled = true; em.style.opacity = ".6"; }
     const del = body.querySelector('button[onclick="gxDeleteAccount()"]'); if (del) del.remove();
@@ -2685,67 +2700,88 @@ if (GX_CLOUD) {
   };
 
   // ---------- Credit: siya ----------
+  function planName(m) {
+    return m === 12 ? gxT3("Shekara 1", "1 year", "سنة واحدة") : gxT3(`Wata ${m}`, m === 1 ? "1 month" : `${m} months`, m === 1 ? "شهر واحد" : `${m} أشهر`);
+  }
   function renderCredits() {
     const body = gxEl("sheet-body"); if (!body || !ME) return;
     const c = cost();
-    const pk = GX_CFG.PACKAGES.map(p => `
-      <button type="button" onclick="gxBuyPackage(${Number(p.amount)})" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#0d1731] border border-amber-500/25 text-left w-full active:scale-[0.99]">
-        <div class="min-w-0">
-          <div class="text-sm font-extrabold text-white">${gxT3(`Credit ${p.credits}`, `${p.credits} credits`, `${p.credits} رصيد`)}</div>
-          <div class="text-[11px] text-slate-400">${gxT3(`Tambayoyi ${Math.floor(p.credits / c)}`, `${Math.floor(p.credits / c)} questions`, `${Math.floor(p.credits / c)} أسئلة`)}</div>
-        </div>
-        <span class="shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-sm">${gxNaira(p.amount)}</span>
-      </button>`).join("");
-    body.innerHTML = `
+    const row = (id, title, sub, amount) => `
+      <button type="button" onclick="gxBuyItem('${id}')" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#0d1731] border border-amber-500/25 text-left w-full active:scale-[0.99]">
+        <div class="min-w-0"><div class="text-sm font-extrabold text-white">${title}</div><div class="text-[11px] text-slate-400">${sub}</div></div>
+        <span class="shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-sm">${gxNaira(amount)}</span>
+      </button>`;
+    const pk = GX_CFG.PACKAGES.map(p => row(p.id,
+      gxT3(`Credit ${p.credits}`, `${p.credits} credits`, `${p.credits} رصيد`),
+      gxT3(`Tambayoyi ${Math.floor(p.credits / c)}`, `${Math.floor(p.credits / c)} questions`, `${Math.floor(p.credits / c)} أسئلة`), p.amount)).join("");
+    const monthly = GX_CFG.PLANS[0].amount;
+    const plans = GX_CFG.PLANS.map(p => {
+      const save = monthly * p.months - p.amount;
+      return row(p.id, planName(p.months), gxT3("Tambayoyi ba tare da credit ba", "Ask without using credits", "أسئلة دون خصم رصيد") +
+        (save > 0 ? " • " + gxT3("ragi ", "save ", "توفير ") + gxNaira(save) : ""), p.amount);
+    }).join("");
+    const status = ACCESS.lifetime
+      ? gxT3("An buɗe maka amfani dindindin", "You have permanent access", "لديك وصول دائم")
+      : unlimited()
+        ? gxT3("Tsarinka yana aiki har ", "Your plan is active until ", "اشتراكك سارٍ حتى ") + escapeHtml(gxFmtDate(ACCESS.expires_at))
+        : gxT3(`Kowace tambaya credit ${c} • za ka iya yin tambayoyi ${Math.floor(credits() / c)}`, `Each question costs ${c} credits • you can ask ${Math.floor(credits() / c)}`, `كل سؤال يخصم ${c} • يمكنك طرح ${Math.floor(credits() / c)}`);
+    const head = `
       <div class="text-center p-4 rounded-2xl bg-gradient-to-br from-amber-500/15 to-sky-500/10 border border-amber-400/35 mb-4">
         <div class="text-[11px] text-amber-200">${gxT3("Credit ɗinka", "Your credits", "رصيدك")}</div>
-        <div class="text-4xl font-black text-amber-300 leading-tight">${credits()}</div>
-        <div class="text-[11px] text-slate-300 mt-1">${gxT3(`Kowace tambaya tana ɗaukar credit ${c}`, `Each question costs ${c} credits`, `كل سؤال يخصم ${c} رصيد`)} • ${gxT3(`ka iya yin tambayoyi ${Math.floor(credits() / c)}`, `you can ask ${Math.floor(credits() / c)} questions`, `يمكنك طرح ${Math.floor(credits() / c)} أسئلة`)}</div>
-      </div>
+        <div class="text-4xl font-black text-amber-300 leading-tight">${unlimited() ? "∞" : credits()}</div>
+        <div class="text-[11px] text-slate-300 mt-1">${status}</div>
+      </div>`;
+    if (ACCESS.lifetime) { body.innerHTML = head; return; }   // babu bukatar ya sake biya
+    body.innerHTML = head + `
       <h4 class="text-xs font-extrabold text-amber-300 mb-2">${gxT3("Saya Credit", "Buy Credits", "شراء رصيد")}</h4>
-      <div class="space-y-2 mb-2">${pk}</div>
-      <p class="text-[10px] text-slate-400">${gxT3("Credit ba ya ƙarewa a lokaci, abin da ya rage yana nan idan ka sake sayen. Ana biya ta Paystack.", "Credits never expire and what is left stays when you buy again. Payment is handled by Paystack.", "الرصيد لا ينتهي بالوقت وما تبقّى منه يبقى عند الشراء مجددًا. الدفع عبر Paystack.")}</p>`;
+      <div class="space-y-2 mb-4">${pk}</div>
+      <h4 class="text-xs font-extrabold text-amber-300 mb-2">${gxT3("Tsarin Wata (ba sai da credit ba)", "Subscriptions (no credits needed)", "الاشتراكات (دون رصيد)")}</h4>
+      <div class="space-y-2 mb-2">${plans}</div>
+      <p class="text-[10px] text-slate-400">${gxT3("Idan ka sake biya kafin lokacinka ya ƙare, ana ƙara sabon lokacin a kai. Ana biya ta Paystack.", "If you pay again before your plan ends, the new time is added on top. Payment is handled by Paystack.", "إذا دفعت قبل انتهاء اشتراكك تُضاف المدة الجديدة إليه. الدفع عبر Paystack.")}</p>`;
   }
   window.gxOpenCredits = async function () {
     if (!ME) return gxShowAuth("login");
     gxOpenSheet(gxT3("Credit & Siya", "Credits & Purchase", "الرصيد والشراء"), "");
     gxEl("sheet-title").dataset.kind = "credits";
     renderCredits();
-    await refreshCredits(); refreshUI();
+    try { await loadState(); } catch (e) {}
+    refreshUI();
   };
   const _openSheet = window.gxOpenSheet;
   window.gxOpenSheet = function (t, h) { _openSheet(t, h); gxEl("sheet-title").dataset.kind = ""; };
 
-  window.gxBuyPackage = async function (amount) {
+  window.gxBuyItem = async function (item) {
     if (!/^https?:/.test(location.protocol)) {
       return showToast(gxT3("Biyan Paystack yana aiki ne kawai a shafin yanar gizo (https).", "Paystack payment only works on a web page (https).", "الدفع عبر Paystack يعمل فقط من صفحة ويب (https)."));
     }
     try {
       showToast(gxT3("Ana buɗe shafin biya…", "Opening the payment page…", "جارٍ فتح صفحة الدفع…"));
-      const r = await sb.fn(GX_CFG.PAYSTACK_FN, { action: "init", plan: "credits", amount_naira: amount, callback_url: location.origin + location.pathname });
+      const r = await sb.fn(GX_CFG.PAYSTACK_FN, { action: "init", item, callback_url: location.origin + location.pathname });
       location.href = r.authorization_url;
     } catch (e) { showToast(errText(e)); }
   };
   async function checkPaymentReturn() {
     const q = new URLSearchParams(location.search);
     const ref = q.get("reference") || q.get("trxref");
-    if (!ref) return;
-    history.replaceState(null, "", location.pathname + location.hash);
+    if (ref) history.replaceState(null, "", location.pathname + location.hash);
     try {
-      await sb.fn(GX_CFG.PAYSTACK_FN, { action: "verify", reference: ref });
-      await refreshCredits(); refreshUI();
-      showToast(gxT3("An ƙara credit ɗinka!", "Your credits were added!", "تمت إضافة رصيدك!"));
-    } catch (e) { showToast(gxT3("Ba a tabbatar da biya ba: ", "Payment not confirmed: ", "لم يتم تأكيد الدفع: ") + errText(e)); }
+      // "sync" yana duba biyan da bai kammala ba (misali an rufe shafi kafin a dawo)
+      const r = await sb.fn(GX_CFG.PAYSTACK_FN, ref ? { action: "verify", reference: ref } : { action: "sync" });
+      if (r && r.added) {
+        await loadState(); refreshUI();
+        showToast(gxT3("An tabbatar da biyanka!", "Your payment was confirmed!", "تم تأكيد دفعك!"));
+      }
+    } catch (e) { if (ref) showToast(gxT3("Ba a tabbatar da biya ba: ", "Payment not confirmed: ", "لم يتم تأكيد الدفع: ") + errText(e)); }
   }
 
   // ---------- Credit: cirewa (bayan AI ya amsa) ----------
-  window.gxCloud.canAsk = () => Boolean(ME && ME.profile && !ME.profile.is_blocked && credits() >= cost());
+  window.gxCloud.canAsk = () => Boolean(ME && ME.profile && !ME.profile.is_blocked && (unlimited() || credits() >= cost()));
   window.gxCloud.needCredits = () => {
     showToast(gxT3(`Credit ɗinka bai isa ba. Kowace tambaya credit ${cost()}.`, `Not enough credits. Each question costs ${cost()}.`, `الرصيد غير كافٍ. كل سؤال يخصم ${cost()}.`));
     window.gxOpenCredits();
   };
   window.gxCloud.chatNotice = () => {
-    if (!ME || credits() >= cost()) return "";
+    if (!ME || unlimited() || credits() >= cost()) return "";
     return `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-100 space-y-2">
       <div>${gxT3(`Credit ɗinka ya kare (${credits()}). Kowace tambaya tana ɗaukar credit ${cost()}.`, `You are out of credits (${credits()}). Each question costs ${cost()}.`, `نفد رصيدك (${credits()}). كل سؤال يخصم ${cost()}.`)}</div>
       <button type="button" onclick="gxOpenCredits()" class="px-3 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 font-bold text-xs">${gxT3("Saya Credit", "Buy Credits", "شراء رصيد")}</button>
@@ -2753,24 +2789,25 @@ if (GX_CLOUD) {
   };
   // Ana kiran wannan bayan AI ya ba da amsa (idan AI ya kasa, ba a cire credit)
   window.gxCloud.charge = async () => {
-    let bal;
-    try { bal = hasExtras ? await sb.rpc("gx_spend") : await sb.rpc("spend_credits"); }
+    let r;
+    try { r = await sb.rpc("gx_charge"); }
     catch (e) { showToast(errText(e)); return; }
-    if (bal === null || typeof bal === "undefined") {
+    if (!r || !r.ok) {
       try { await loadState(); } catch (e) {}
       if (ME && ME.profile.is_blocked) showBlocked();
       refreshUI(); window.gxCloud.needCredits(); return;
     }
-    ME.profile.credits = Number(bal); refreshUI();
-    showToast(gxT3(`An cire credit ${cost()}. Ya rage: ${bal}`, `${cost()} credits used. Remaining: ${bal}`, `تم خصم ${cost()} رصيد. المتبقي: ${bal}`));
+    ME.profile.credits = Number(r.credits || 0); refreshUI();
+    if (!r.unlimited) showToast(gxT3(`An cire credit ${cost()}. Ya rage: ${r.credits}`, `${cost()} credits used. Remaining: ${r.credits}`, `تم خصم ${cost()} رصيد. المتبقي: ${r.credits}`));
   };
 
   // ---------- Sashen Admin ----------
   let adminTab = "stats";
   let lastUsers = [];
+  let accessMap = {};   // user_id -> { lifetime, expires_at }
   let usersLimit = 50;
   let lastAdjust = null, undoTimer = null;
-  const A_TABS = () => [["stats", "Bayani"], ["users", "Masu amfani"], ["pays", "Sayen kiredit"]].concat(hasExtras ? [["act", "Shiga/Fita"], ["log", "Aikin Admin"]] : []);
+  const A_TABS = () => [["stats", "Bayani"], ["users", "Masu amfani"], ["pays", "Biyan kuɗi"]].concat(hasExtras ? [["act", "Shiga/Fita"], ["log", "Aikin Admin"]] : []);
   const ADMIN_FN = GX_CFG.ADMIN_FN || "admin-actions";
 
   // Kiran Edge Function na admin (sake saita password, gyara, share)
@@ -2842,14 +2879,60 @@ if (GX_CLOUD) {
 
   async function adminStats() {
     const s = await sb.rpc("admin_k_stats");
+    try {
+      const g = await sb.rpc("gx_admin_stats");
+      s.purchases = Number(s.purchases || 0) + g.purchases;
+      s.revenue_naira = Number(s.revenue_naira || 0) + g.revenue_naira;
+      s.credits_sold = Number(s.credits_sold || 0) + g.credits_sold;
+    } catch (e) { showToast(errText(e)); }
     gxEl("admin-body").innerHTML = `
       <div class="grid grid-cols-2 gap-2">
         ${card("Masu rajista", s.users)}${card("Sababbi yau", s.today, "text-sky-300")}
-        ${card("Sayen kiredit (nasara)", s.purchases)}${card("Kuɗin da aka tara", gxNaira(s.revenue_naira), "text-amber-300")}
+        ${card("Biyan kuɗi (nasara)", s.purchases)}${card("Kuɗin da aka tara", gxNaira(s.revenue_naira), "text-amber-300")}
         ${card("Kiredit da aka sayar", s.credits_sold)}${card("Kiredit a hannun masu amfani", s.credits_outstanding)}
       </div>
       <p class="text-[11px] text-slate-400 leading-relaxed">Admin yana ganin masu amfani, credit da sayen credit. Wannan manhaja ba ta aika tambayoyin masu amfani ko amsoshin AI zuwa uwar garke, don haka ba za ka iya ganin binciken kowa ba.</p>`;
   }
+
+  const planActive = a => Boolean(a && a.expires_at && new Date(a.expires_at) > new Date());
+  function accessBadge(id) {
+    const a = accessMap[id];
+    if (a && a.lifetime) return '<span class="text-[9px] px-1.5 rounded bg-amber-400 text-slate-950 font-black">DINDINDIN</span>';
+    return planActive(a) ? '<span class="text-[9px] px-1.5 rounded bg-sky-400 text-slate-950 font-black">TSARIN WATA</span>' : "";
+  }
+  window.adminLifetime = async function (id, on) {
+    try {
+      await sb.rpc("gx_admin_set_lifetime", { p_user: id, p_on: on });
+      adminLog(id, on ? "grant_lifetime" : "revoke_lifetime", null);
+      showToast(on ? "An buɗe masa amfani dindindin." : "An janye amfani dindindin.");
+      gxCloseSheet(); adminUsers();
+      if (ME && id === ME.profile.id) { await loadState(); refreshUI(); }
+    } catch (e) { showToast(errText(e)); }
+  };
+
+  async function afterAccessChange(id) {
+    gxCloseSheet(); adminUsers();
+    if (ME && id === ME.profile.id) { await loadState(); refreshUI(); }
+  }
+  window.adminGrantMonths = async function (id, months) {
+    const label = months === 12 ? "shekara 1" : "wata " + months;
+    if (!confirm("A ba wannan mutumin " + label + " kyauta?")) return;
+    try {
+      await sb.rpc("gx_admin_grant_months", { p_user: id, p_months: months });
+      adminLog(id, "grant_months", label);
+      showToast("An ba shi " + label + ".");
+      await afterAccessChange(id);
+    } catch (e) { showToast(errText(e)); }
+  };
+  window.adminEndPlan = async function (id) {
+    if (!confirm("A soke duk sauran lokacinsa (har da wanda ya biya)?")) return;
+    try {
+      await sb.rpc("gx_admin_end_plan", { p_user: id });
+      adminLog(id, "end_plan", null);
+      showToast("An soke tsarin watansa.");
+      await afterAccessChange(id);
+    } catch (e) { showToast(errText(e)); }
+  };
 
   async function adminUsers(search, more) {
     const q = typeof search === "string" ? search : (gxEl("au-search") ? gxEl("au-search").value : "");
@@ -2857,6 +2940,8 @@ if (GX_CLOUD) {
     lastUsers = hasExtras
       ? await sb.rpc("gx_admin_users", { p_search: q || "", p_limit: usersLimit, p_offset: 0 })
       : await sb.rpc("admin_k_list_users", { p_search: q || "", p_limit: usersLimit, p_offset: 0 });
+    try { accessMap = Object.fromEntries((await sb.rpc("gx_admin_access")).map(a => [a.user_id, a])); }
+    catch (e) { accessMap = {}; showToast(errText(e)); }
     gxEl("admin-body").innerHTML = `
       <div class="flex gap-2"><input id="au-search" value="${escapeHtml(q || "")}" placeholder="${hasExtras ? "Nemo suna, username ko email" : "Nemi email"}" class="${GX_INPUT}">
         <button type="button" onclick="adminUsers(document.getElementById('au-search').value)" class="px-4 rounded-xl bg-amber-500/25 text-amber-100 font-bold text-xs">Nemo</button></div>
@@ -2865,7 +2950,7 @@ if (GX_CLOUD) {
       <div class="space-y-2">${lastUsers.map(u => `
         <button type="button" onclick="adminUser('${u.id}')" class="w-full text-left p-3 rounded-xl bg-[#0d1731]/90 border ${u.is_blocked ? "border-rose-500/40" : "border-amber-500/20"}">
           <div class="flex items-center justify-between gap-2"><div class="min-w-0">
-            <div class="text-sm font-extrabold text-white truncate">${escapeHtml(u.full_name || u.email)} ${u.is_blocked ? '<span class="text-[9px] px-1.5 rounded bg-rose-500 text-white font-black">TOSHE</span>' : ""}</div>
+            <div class="text-sm font-extrabold text-white truncate">${escapeHtml(u.full_name || u.email)} ${u.is_blocked ? '<span class="text-[9px] px-1.5 rounded bg-rose-500 text-white font-black">TOSHE</span>' : ""} ${accessBadge(u.id)}</div>
             <div class="text-[11px] text-sky-300 truncate">${u.username ? "@" + escapeHtml(u.username) + " • " : ""}${escapeHtml(u.email)}</div></div>
             <div class="text-right shrink-0"><div class="text-lg font-black text-amber-300 leading-none">${u.credits}</div><div class="text-[9px] text-slate-400">credit</div></div></div>
           <div class="mt-1 text-[10px] text-slate-400">Rajista: ${escapeHtml(gxFmtDate(u.created_at))}${u.last_login ? " • Shiga ta ƙarshe: " + escapeHtml(gxFmtDate(u.last_login)) : ""}</div>
@@ -2885,7 +2970,7 @@ if (GX_CLOUD) {
     try { u = await freshUser(id); } catch (e) {}
     let ev = [], pays = [];
     if (hasExtras) { try { ev = await sb.rpc("gx_admin_events", { p_user: id, p_limit: 8 }); } catch (e) {} }
-    try { pays = (await sb.rpc("admin_k_list_payments", { p_limit: 200 })).filter(p => p.email === u.email).slice(0, 8); } catch (e) {}
+    try { pays = (await allPays(200)).filter(p => p.email === u.email).slice(0, 8); } catch (e) {}
     const sec = (title, inner, cls) => `<div class="space-y-2 mb-3 p-3 rounded-xl bg-[#0d1731] border ${cls || "border-amber-500/20"}"><div class="${GX_LABEL}">${title}</div>${inner}</div>`;
     gxOpenSheet(u.full_name || u.email, `
       <div class="text-xs text-slate-300 space-y-0.5 mb-3">
@@ -2895,6 +2980,14 @@ if (GX_CLOUD) {
         <div class="text-base font-black text-amber-300" id="ad-credits">Credit: ${u.credits}</div>
         ${u.is_blocked ? `<div class="text-rose-300">An toshe${u.blocked_reason ? ": " + escapeHtml(u.blocked_reason) : ""}</div>` : ""}
       </div>
+      ${sec("Amfani dindindin (kyauta)", (accessMap[id] && accessMap[id].lifetime
+        ? `<p class="text-xs text-amber-200">An buɗe masa dindindin: ba ya buƙatar credit ko biyan wata.</p>
+           <button type="button" onclick="adminLifetime('${id}',false)" class="${GX_BTN_SOFT}">Janye amfani dindindin</button>`
+        : `<button type="button" onclick="adminLifetime('${id}',true)" class="${GX_BTN_GOLD}">Buɗe masa dindindin</button>`)
+        + (planActive(accessMap[id]) ? `<p class="text-[11px] text-sky-300">Tsarin watansa yana aiki har ${escapeHtml(gxFmtDate(accessMap[id].expires_at))}</p>` : ""), "border-amber-400/50")}
+      ${sec("Ba shi tsarin wata (kyauta)", `
+        <div class="grid grid-cols-2 gap-2">${[1, 3, 6, 12].map(m => `<button type="button" onclick="adminGrantMonths('${id}',${m})" class="${GX_BTN_SOFT}">${m === 12 ? "Shekara 1" : "Wata " + m}</button>`).join("")}</div>`
+        + (planActive(accessMap[id]) ? `<button type="button" onclick="adminEndPlan('${id}')" class="${GX_BTN_SOFT}">Soke tsarin watansa</button>` : ""), "border-sky-500/40")}
       ${sec("Credit", `
         <input id="ad-amt" type="number" min="0" placeholder="Adadi" class="${GX_INPUT}">
         <input id="ad-note" placeholder="Dalili (zaɓi)" class="${GX_INPUT}">
@@ -2917,8 +3010,8 @@ if (GX_CLOUD) {
           : `<input id="ad-reason" placeholder="Dalilin toshewa (zaɓi)" class="${GX_INPUT}"><button type="button" onclick="adminBlock('${id}',true)" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Toshe wannan mai amfani</button>`,
           u.is_blocked ? "border-sky-500/30" : "border-rose-500/30")
         : `<p class="text-[10px] text-slate-500 mb-3">Toshe masu amfani, tarihin shiga/fita da tarihin aikin admin suna buƙatar fayil ɗin geomancy_extras.sql (na zaɓi).</p>`}
-      <h4 class="text-xs font-extrabold text-amber-300 mb-1">Sayen credit</h4>
-      ${pays.map(p => `<div class="flex justify-between text-[11px] py-1 border-b border-white/5"><span class="text-slate-300">${gxNaira(p.amount_naira)} · ${p.credits} credit <span class="text-slate-500">• ${escapeHtml(gxFmtDate(p.created_at))}</span></span><span class="font-bold ${p.status === "success" ? "text-sky-300" : "text-slate-400"}">${escapeHtml(p.status)}</span></div>`).join("") || '<p class="text-[11px] text-slate-500">—</p>'}
+      <h4 class="text-xs font-extrabold text-amber-300 mb-1">Biyan kuɗi</h4>
+      ${pays.map(p => `<div class="flex justify-between text-[11px] py-1 border-b border-white/5"><span class="text-slate-300">${gxNaira(p.amount_naira)} · ${payWhat(p)} <span class="text-slate-500">• ${escapeHtml(gxFmtDate(p.created_at))}</span></span><span class="font-bold ${p.status === "success" ? "text-sky-300" : "text-slate-400"}">${escapeHtml(p.status)}</span></div>`).join("") || '<p class="text-[11px] text-slate-500">—</p>'}
       ${hasExtras ? `<h4 class="text-xs font-extrabold text-amber-300 mt-3 mb-1">Shiga da fita</h4>
       ${ev.map(e => `<div class="flex justify-between text-[11px] py-1 border-b border-white/5"><span class="text-slate-300">${escapeHtml(e.event)}</span><span class="text-slate-500">${escapeHtml(gxFmtDate(e.created_at))}</span></div>`).join("") || '<p class="text-[11px] text-slate-500">—</p>'}` : ""}
       <div class="mt-4 p-3 rounded-xl border border-rose-500/40 bg-rose-500/5">
@@ -2989,12 +3082,20 @@ if (GX_CLOUD) {
     } catch (e) { showToast(errText(e)); }
   };
 
+  async function allPays(limit) {
+    const [a, b] = await Promise.all([
+      sb.rpc("admin_k_list_payments", { p_limit: limit }),
+      sb.rpc("gx_admin_payments", { p_limit: limit }).catch(e => { showToast(errText(e)); return []; })
+    ]);
+    return (a || []).concat(b || []).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).slice(0, limit);
+  }
+  const payWhat = p => p.months ? (p.months === 12 ? "Shekara 1" : "Wata " + p.months) : p.credits + " credit";
   async function adminPays() {
-    const list = await sb.rpc("admin_k_list_payments", { p_limit: 100 });
+    const list = await allPays(100);
     const col = { success: "text-sky-300", pending: "text-amber-300", failed: "text-rose-300" };
     gxEl("admin-body").innerHTML = `<div class="space-y-2">${(list || []).map(p => `
       <div class="p-3 rounded-xl bg-[#0d1731]/90 border border-amber-500/20">
-        <div class="flex justify-between gap-2"><div class="min-w-0"><div class="text-sm font-black text-amber-300">${gxNaira(p.amount_naira)} · ${p.credits} kiredit</div><div class="text-[11px] text-slate-400 truncate">${escapeHtml(p.email || "")}</div></div>
+        <div class="flex justify-between gap-2"><div class="min-w-0"><div class="text-sm font-black text-amber-300">${gxNaira(p.amount_naira)} · ${payWhat(p)}</div><div class="text-[11px] text-slate-400 truncate">${escapeHtml(p.email || "")}</div></div>
           <div class="text-right shrink-0"><div class="text-[11px] font-bold ${col[p.status] || "text-slate-300"}">${escapeHtml(p.status)}</div></div></div>
         <div class="text-[10px] text-slate-500 mt-1">${escapeHtml(gxFmtDate(p.created_at))}</div>
       </div>`).join("") || '<p class="text-xs text-slate-400">Babu sayen kiredit tukuna.</p>'}</div>`;
@@ -3010,7 +3111,7 @@ if (GX_CLOUD) {
   }
   async function adminLogTab() {
     const list = await sb.rpc("gx_admin_logs", { p_limit: 100 });
-    const lbl = { add_credits: "Ƙara credit", remove_credits: "Rage credit", undo_credits: "Janye credit", reset_password: "Canza password", update_user: "Gyara bayanai", delete_user: "Share asusu", block: "Toshe", unblock: "Buɗe" };
+    const lbl = { add_credits: "Ƙara credit", remove_credits: "Rage credit", undo_credits: "Janye credit", reset_password: "Canza password", update_user: "Gyara bayanai", delete_user: "Share asusu", block: "Toshe", unblock: "Buɗe", grant_lifetime: "Buɗewa dindindin", revoke_lifetime: "Janye dindindin", grant_months: "Ba da tsarin wata", end_plan: "Soke tsarin wata" };
     gxEl("admin-body").innerHTML = `<div class="space-y-1.5">${list.map(l => `
       <div class="p-2.5 rounded-lg bg-[#0d1731]/90 border border-white/5">
         <div class="flex justify-between gap-2"><span class="text-xs font-bold text-amber-300">${escapeHtml(lbl[l.action] || l.action)}</span><span class="text-[10px] text-slate-500">${escapeHtml(gxFmtDate(l.created_at))}</span></div>
