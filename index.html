@@ -406,7 +406,7 @@
 
         <!-- Akwatunan taurarin da suka fito (Gida 1 - 4) + sihiri -->
         <div class="flex items-stretch gap-2">
-          <div id="zane-slots" class="grid grid-cols-4 gap-2 flex-1"></div>
+          <div id="zane-slots" dir="rtl" class="grid grid-cols-4 gap-2 flex-1"></div>
           <button type="button" onclick="zaneRandom()" title="Zana da kai (bazuwar) na wannan tauraro" aria-label="Zana da kai"
             class="w-12 shrink-0 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xl">🪄</button>
         </div>
@@ -946,10 +946,10 @@ const GX_BOOK = {"sharudda": "Mafi ingancin zuba ƙasa: layin farko ana so ya ka
       el.innerHTML = [0, 1, 2, 3].map(i => {
         const d = zaneDone[i], cur = i === zaneIdx;
         const border = cur ? "border-amber-400 ring-2 ring-amber-400/40" : "border-amber-500/25";
-        if (!d) return `<div class="rounded-xl bg-[#0d1731] border ${border} min-h-[74px] flex flex-col items-center justify-center text-[10px] text-slate-500 font-bold">Gida ${i + 1}</div>`;
+        if (!d) return `<div class="rounded-xl bg-[#0d1731] border ${border} min-h-[74px] flex flex-col items-center justify-center text-[10px] text-slate-500 font-bold" dir="ltr">Gida ${i + 1}</div>`;
         const f = identifyFigure(d);
         const rows = d.map(v => `<div class="flex justify-center gap-1 py-[1px]">${v === 1 ? '<span class="ramli-dot"></span>' : '<span class="ramli-dot"></span><span class="ramli-dot"></span>'}</div>`).join("");
-        return `<button type="button" onclick="zaneEdit(${i})" title="Danna don sake zana wannan" class="rounded-xl bg-[#0d1731] border ${border} p-1.5 text-center">${rows}<div class="text-[9px] font-extrabold text-white truncate">${f.name}</div></button>`;
+        return `<button type="button" onclick="zaneEdit(${i})" title="Danna don sake zana wannan" dir="ltr" class="rounded-xl bg-[#0d1731] border ${border} p-1.5 text-center">${rows}<div class="text-[9px] font-extrabold text-white truncate">${f.name}</div></button>`;
       }).join("");
     }
 
@@ -963,10 +963,10 @@ const GX_BOOK = {"sharudda": "Mafi ingancin zuba ƙasa: layin farko ana so ya ka
       if (title) title.textContent = `Ana zana tauraro na ${zaneIdx + 1} (Gida ${zaneIdx + 1})`;
       const lab = ["Wuta", "Iska", "Ruwa", "Kasa"];
       wrap.innerHTML = [0, 1, 2, 3].map(r => `
-        <div class="flex items-center gap-1.5">
-          <span class="w-9 shrink-0 text-[9px] text-slate-400 font-bold">${lab[r]}</span>
-          <div class="zane-strip relative flex-1 rounded-lg bg-[#0a1226] border border-amber-500/25 overflow-hidden" data-r="${r}" style="touch-action:none;cursor:crosshair;height:52px;min-width:120px"></div>
-          <span class="zane-cnt w-14 shrink-0 text-center text-[11px] font-bold" data-r="${r}"></span>
+        <div dir="rtl" class="flex items-center gap-1.5">
+          <span dir="ltr" class="w-9 shrink-0 text-[9px] text-slate-400 font-bold text-right">${lab[r]}</span>
+          <div dir="ltr" class="zane-strip relative flex-1 rounded-lg bg-[#0a1226] border border-amber-500/25 overflow-hidden" data-r="${r}" style="touch-action:none;cursor:crosshair;height:52px;min-width:120px"></div>
+          <span dir="ltr" class="zane-cnt w-14 shrink-0 text-center text-[11px] font-bold" data-r="${r}"></span>
         </div>`).join("");
       wrap.querySelectorAll(".zane-strip").forEach(el => {
         const r = +el.dataset.r; let drawing = false;
