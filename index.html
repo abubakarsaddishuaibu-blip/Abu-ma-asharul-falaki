@@ -1496,7 +1496,7 @@ const open = Boolean(state.muddaOpen);
         if (e && e.own) return gxFig(e.own);
         let f = ev(e[0]); for (let i = 1; i < e.length; i++) f = gxHaifa(f, ev(e[i])); return f;
       };
-      const lab = e => typeof e === "number" ? `Gida ${e}` : e === "D" ? "Dali'i" : (e && e.own) ? `me gidan ${e.own} (asali #${e.own})` : "(" + e.map(lab).join(" + ") + ")";
+      const lab = e => typeof e === "number" ? `Gida ${e} [${T[e - 1].figure.name}]` : e === "D" ? `Dali'i [${D.name}]` : (e && e.own) ? `me gidan ${e.own} (asali #${e.own})` : "(" + e.map(lab).join(" + ") + ")";
       const show = (e, note) => out.push(`- ${lab(e)} = ${gxFigTxt(ev(e))}${note ? " — " + note : ""}`);
       const cmp = (e, others) => {
         const p = ev(e);
@@ -1766,7 +1766,7 @@ SALON RUBUTAN AMSA (ka bi shi a amsar tambaya ta farko da duk lokacin da aka nem
 2) "### 1. Nazarin Matsayin Taurari da Gidaje" — Dali'i, Madlubi, da gidajen da suka fi muhimmanci ga tambayar (misali Gida 1, gidan abin da ake nema, Shaidu, Alkali, Aqiba): sunan tauraro, ko sa'idi/nahisi/mumtajizi, dakhili/khariji/munqalabi/sabiti, da abin da yake nufi ga tambayar.
 3) "### 2. Nazarin Tafiya da Hukunci (Mafi Rinjaye)" — tafiyar da aka auna, ka'idar da ta fito, da gidajen tafiya mai kyau ko marar kyau; ka faɗi lamba da sunan tauraro daidai kamar yadda aka lissafa maka.
 4) "### 3. Nazarin Ittisali, Infisali da Nazari" — ka yi amfani da nazari, nuduqi, ittisali da infisali da aka lissafa wa taurarin, ka bayyana ma'anarsu ga tambayar.
-5) "### 4. Hukunce-Hukuncen Musamman" — ka bi hukuncin littafi da ya dace da tambayar (ka faɗi lambarsa), ka nuna matakan lissafi da sakamako.
+5) "### 4. Hukunce-Hukuncen Musamman" — ka bi hukuncin littafi da ya dace da tambayar (ka faɗi lambarsa). Don kowane haɗin taurari (haifa/"buge") da littafi ya umarta, ka rubuta kowane mataki a fili da sunayen taurarin: "Gida X (tauraro A) + Gida Y (tauraro B) = tauraro C", ta amfani da lissafin da manhaja ta yi maka. Sannan ka faɗi kai tsaye tauraron da ya fito (C), ka bayyana abin da shi tauraron yake nufi bisa littafi (sa'idi/nahisi/mumtajizi, dakhili/khariji..., ko kowanne tauraro da littafi ya ambata), kuma ka yanke hukunci a fili: "Tauraro C ne ya fitar da hukuncin: **za a samu / ba za a samu / zai yi / ba zai yi**" da dalili daga littafi. Idan akwai haɗi fiye da ɗaya (misali zuciyar namiji da ta mace, ko bangare da yawa), ka yi kowanne da hukuncinsa, sannan ka haɗa su a ƙarshe zuwa hukunci ɗaya.
 6) "---" sannan "### SHAWARWARI DA MAGANI": ba wa'azi. Ka rubuta kai tsaye sassan nan, kowanne ya dace da irin buƙatar da aka tambaya (lafiya, iska/aljanu, asiri/sammu/jifa, aure, arziki, shari'a, tafiya, da sauransu):
    - "**Shawarwari:**" (jerin lamba, gajere kuma masu amfani, bisa abin da taurari suka nuna).
    - "**Addu'o'i masu ƙarfi:**" ka ba da addu'o'i masu ƙarfi da suka dace da buƙatar: ayoyin Alƙur'ani (ka faɗi sura da aya, misali Ayatul Kursiyyu, Baqarah 285–286, Mu'awwizatayn, Yasin, Ƙur'ani da suka dace), addu'o'in Annabi ﷺ daga hadisi ingantacce (ka faɗi littafin hadisin idan ka tabbata, misali Bukhari, Muslim, Abu Dawud, Tirmizi, Ibn Majah, ko Hisnul Muslim; idan ba ka tabbata ba kada ka ambaci littafi), da Sunayen Allah masu dacewa da buƙata (misali Ya Fattahu, Ya Razzaqu, Ya Shafi, Ya Hafizu, Ya Latifu, Ya Qahharu). Ka rubuta lafazin Larabci da ma'anarsa da Hausa, da adadin karantawa da lokaci (misali bayan sallah, sau 7, 41, 100, kwana 7 ko 21).
