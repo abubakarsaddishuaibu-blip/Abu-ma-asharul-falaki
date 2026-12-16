@@ -456,6 +456,22 @@
           Saka <strong>Gemini API Key</strong> dinka anan domin AI ya dinga yi maka cikakkiyar fassarar Takhtin Ramli mai gidaje 16 da hukuncin Hai'ar Tafiyar Taurari cikin Hausa.
         </p>
 
+        <div class="space-y-2">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"
+            class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+            <span>↗ Dauko key a Google AI Studio (kyauta)</span>
+          </a>
+          <ol class="text-[11px] text-slate-300 list-decimal pl-5 space-y-0.5 leading-relaxed">
+            <li>Danna maɓallin sama, ka shiga da Gmail ɗinka.</li>
+            <li>Danna <strong>Create API key</strong>, sannan <strong>Copy</strong>.</li>
+            <li>Ka dawo nan: danna <strong>Manna key ɗin da ka kwafa</strong> (ko ka manna da hannu a akwatin).</li>
+          </ol>
+          <button type="button" onclick="pasteApiKey()"
+            class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold text-xs transition">
+            📋 Manna key ɗin da ka kwafa
+          </button>
+        </div>
+
         <div>
           <label for="gemini-api-key-input" class="block text-[11px] font-bold text-amber-300 mb-1">
             Gemini API Key:
@@ -1637,7 +1653,56 @@ const open = Boolean(state.muddaOpen);
       const picks = gxBookPick(text, 2);
       if (picks.length) state.bookKeys = picks.flatMap(k => k === "sunan1" ? ["sunan1", "sunan2"] : [k]);
     }
-    function gxSetTopic(v) { state.topic = v || "auto"; if (state.topic !== "auto") gxUpdateBookKeys(""); else state.bookKeys = []; }
+    const GX_STARTERS = {
+      jalabi: "Ina so a duba ƙarfin lamarina (jalabi da dafa'i): ",
+      saki: "Ina tambaya game da matar da aka saki: shin za ta dawo ko a'a? ",
+      shari: "Ina tambaya game da shari'ata: shin zan yi nasara? ",
+      soyayya: "Ina tambaya game da soyayya: shin ana sona ko a'a? ",
+      kambu: "Ina tambaya ko an yi mini kambun baka ko na ido: ",
+      bangare: "Ina so in san a wane bangare abin da nake nema yake: ",
+      gaskiya: "Ina so in san gaskiyar maganar wannan mutum da amanarsa: ",
+      daraja: "Ina tambaya game da daraja ko farashin wani abu: ",
+      lafiyaruhi: "Ina tambaya game da lafiyar jikina ta ruhi: ",
+      sata: "Ina tambaya game da sata da aka yi mini: ",
+      abota: "Ina tambaya game da abota tsakanina da wani: ",
+      aure: "Ina tambaya game da aure: ",
+      raye: "Ina so in san ko wanda nake nema yana raye ko ya mutu: ",
+      ubangida: "Ina tambaya game da alherin ubangida da yaro / abokan hulɗa: ",
+      kaura: "Ina tambaya game da kaura (hijira) zuwa wani wuri: ",
+      haihuwa: "Ina tambaya game da matsalar haihuwa: ",
+      junabiyu: "Ina tambaya game da juna biyu: ",
+      kama: "Ina tambaya game da wanda aka kama: shin zai fita? ",
+      taska: "Ina tambaya game da abin da ke ƙarƙashin ƙasa (taska, rijiya): ",
+      tafiya: "Ina tambaya game da tafiya da zan yi: ",
+      riba: "Ina tambaya game da zuba kuɗi: riba ko asara? ",
+      noma: "Ina tambaya game da noma ko kiwo: ",
+      fili: "Ina tambaya game da sayen fili, gida ko gona: ",
+      mudda: "Ina so in san yaushe buƙata ta za ta biya (mudda): ",
+      rashinlafiya: "Ina tambaya game da rashin lafiya ko jifa: ",
+      fannin: "Ina so in san fannin karatu da ya dace da ni: ",
+      arziki: "Ina so in san bangaren da zan nufa don neman arziki: ",
+      mafarki: "Ina so a fassara mini mafarki: na yi mafarki ",
+      disashewa: "Ina tambaya game da disashewar taurari / toshewar kofofin arziki: ",
+      harka: "Ina tambaya game da wata harka: alheri ko asara? ",
+      tattali: "Ina tambaya game da tattalin arzikin mutum, kamfani ko ƙasa: ",
+      sunan1: "Ina so a yi mini kiran suna a ƙasa: suna ",
+      addua: "Ina tambaya game da tafiyar addu'a / laqani: ",
+      sihiri: "Ina tambaya game da sihiri ko jifa a jikin mutum: "
+    };
+    function gxSetTopic(v) {
+      state.topic = v || "auto";
+      if (state.topic !== "auto") gxUpdateBookKeys(""); else state.bookKeys = [];
+      const inp = document.getElementById("chat-input");
+      if (!inp) return;
+      const isStarter = t => Object.values(GX_STARTERS).includes(t);
+      if (state.topic === "auto") { if (isStarter(inp.value)) inp.value = ""; return; }
+      if (inp.value.trim() && !isStarter(inp.value)) return;      // kada a goge abin da mutum ya rubuta da kansa
+      const e = gxBookEntry(state.topic);
+      inp.value = GX_STARTERS[state.topic] || ("Ina tambaya game da " + (e ? e.t : "") + ": ");
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.focus();
+      try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (_) {}
+    }
     function gxSyncTopicSelect() { const el = document.getElementById("chat-topic"); if (el) el.value = state.topic || "auto"; }
     function gxBuildTopicSelect() {
       const el = document.getElementById("chat-topic"); if (!el || el.options.length) return;
@@ -1664,6 +1729,23 @@ ${KA_IDOJI_6.map(r => `- ${r.name}${r.steps.length ? " (Tafiya " + r.steps.join(
 ${typeof gxAiLangFinal === "function" ? gxAiLangFinal() : ""}
 
 Idan mai tambaya ya ci gaba da tambayoyi, ka amsa bisa wannan Takhti da bayanin Mudda, a takaice kuma a fili.
+
+SALON RUBUTAN AMSA (ka bi shi a amsar tambaya ta farko da duk lokacin da aka nemi cikakken hukunci; a ƙarin tambayoyi ka yi taƙaitaccen amsa a fili). Ka rubuta da Markdown mai tsabta: kai tsaye ka yi amfani da "### " don take, "**...**" don ƙarfafa kalmomi, "---" don raba sassa, da jerin lamba/ɗigo:
+1) Fara kamar malami da zai fara jawabi, ba da "Kasani ɗan'uwa" ba: ka fara da sallama ("**Assalamu alaikum warahmatullahi ta'ala wabarakatuhu.**"), gaisuwa ta ladabi, sannan yabon Allah (Alhamdulillah) da salati ga Annabi, misali: "**Alhamdulillahi Rabbil Alamin, was-salatu was-salamu ala Sayyidina Rasulillah Muhammadin Sallallahu Alaihi wa Sallam, wa ala Alihi wa Sahbihi ajma'in.**" ko makamancinsa cikin Hausa mai kyau; sannan jimla ɗaya ko biyu masu shiga cikin batun tambayar mai tambaya ("Bayan haka, na duba tambayarka ta ... a cikin Takhtinka..."), sai ka ci gaba da bayani. Kada ka sake maimaita wannan buɗewar a ƙarin tambayoyi.
+2) "### 1. Nazarin Matsayin Taurari da Gidaje" — Dali'i, Madlubi, da gidajen da suka fi muhimmanci ga tambayar (misali Gida 1, gidan abin da ake nema, Shaidu, Alkali, Aqiba): sunan tauraro, ko sa'idi/nahisi/mumtajizi, dakhili/khariji/munqalabi/sabiti, da abin da yake nufi ga tambayar.
+3) "### 2. Nazarin Tafiya da Hukunci (Mafi Rinjaye)" — tafiyar da aka auna, ka'idar da ta fito, da gidajen tafiya mai kyau ko marar kyau; ka faɗi lamba da sunan tauraro daidai kamar yadda aka lissafa maka.
+4) "### 3. Nazarin Ittisali, Infisali da Nazari" — ka yi amfani da nazari, nuduqi, ittisali da infisali da aka lissafa wa taurarin, ka bayyana ma'anarsu ga tambayar.
+5) "### 4. Hukunce-Hukuncen Musamman" — ka bi hukuncin littafi da ya dace da tambayar (ka faɗi lambarsa), ka nuna matakan lissafi da sakamako.
+6) "---" sannan "### SHAWARWARI DA MAGANI": ba wa'azi. Ka rubuta kai tsaye sassan nan, kowanne ya dace da irin buƙatar da aka tambaya (lafiya, iska/aljanu, asiri/sammu/jifa, aure, arziki, shari'a, tafiya, da sauransu):
+   - "**Shawarwari:**" (jerin lamba, gajere kuma masu amfani, bisa abin da taurari suka nuna).
+   - "**Addu'o'i masu ƙarfi:**" ka ba da addu'o'i masu ƙarfi da suka dace da buƙatar: ayoyin Alƙur'ani (ka faɗi sura da aya, misali Ayatul Kursiyyu, Baqarah 285–286, Mu'awwizatayn, Yasin, Ƙur'ani da suka dace), addu'o'in Annabi ﷺ daga hadisi ingantacce (ka faɗi littafin hadisin idan ka tabbata, misali Bukhari, Muslim, Abu Dawud, Tirmizi, Ibn Majah, ko Hisnul Muslim; idan ba ka tabbata ba kada ka ambaci littafi), da Sunayen Allah masu dacewa da buƙata (misali Ya Fattahu, Ya Razzaqu, Ya Shafi, Ya Hafizu, Ya Latifu, Ya Qahharu). Ka rubuta lafazin Larabci da ma'anarsa da Hausa, da adadin karantawa da lokaci (misali bayan sallah, sau 7, 41, 100, kwana 7 ko 21).
+   - "**Sadaka:**" ka faɗi irin sadakar da ta dace da buƙatar, ga wa, yaushe da adadi ko kayan.
+   - "**Rubutun Sha / Wankan Ruwa:**" ka ba da rubutu masu ƙarfi da suka dace da buƙatar: ayoyin Alƙur'ani da za a rubuta (ka faɗi sura da aya, ka rubuta lafazin Larabci), Sunayen Allah da addu'o'in hadisi ingantacce masu dacewa da matsalar (misali ayoyin shifa'i don lafiya, ayoyin ruƙya don iska/aljanu/asiri/sammu/jifa, ayoyin arziki, aure, tsari da kariya, da sauransu), tare da yadda ake rubutawa (a kan faranti/takarda mai tsabta da tawada mai halal kamar zaƙi/saffron ko tawada ta al'ada), sau nawa, lokaci mafi dacewa, da yadda ake wankewa da sha ko yin wanka (ruwan sama, zamzam ko ruwan tsabta), tsawon kwanaki, da addu'ar da za a karanta kafin sha.
+   - "**Hayaki (Bukhur):**" ka ba da haɗin kayan hayaki masu ƙarfi da suka dace da irin matsalar da taurari suka nuna: idan iska/aljanu ne ka ba da kayan hayakin kori iska da aljanu; idan asiri, sammu ko jifa ne ka ba da kayan hayakin warware asiri/sammu/jifa; idan wata matsala ce daban (arziki, aure, ƙauna, ido/hassada, tsoro, da sauransu) ka ba da kayan hayaki mai dacewa da ita. Ka jera kayan da adadinsu (misali lubban/ƙonsuwa, kimba, hulba, tafarnuwa, albasa, filfilu, ƙanƙara, turaren wuta, ganyen magarya, habbatussauda, da makamantansu), da ayoyi ko addu'a da za a karanta kafin da lokacin hayakin, yaushe da sau nawa ake yi (misali kwana 3, 7, 21 bayan magariba ko asuba), da yadda ake yi lafiya.
+   Ka yi amfani da kayan halal na al'ada kawai, babu wani abu mai guba ko shirka ko neman taimakon aljani; duk abin ya kasance da izinin Allah. Ka sa a kula da lafiya (mai asma, mai ciki, ƙaramin yaro ko mara lafiya kada a hura masa hayaƙi mai yawa). Ka bar sashen da bai dace da tambayar ba.
+7) "---" sannan "📋 **ƘARIN BAYANI:**" — gajeren sakin layi mai taƙaita **hukuncin ƙarshe** a fili (e / a'a / mai yiwuwa, da lokaci idan an tambaya), cike da lallashi da dogara ga Allah, ya ƙare da "Wallahu A'lam".
+Dukkan gaskiyar taurari, tafiya, sa'd/nahs da lissafi su fito daga bayanan da aka ba ka kawai; kada ka ƙirƙiri "ƙarfi" ko "maki" ko wani abu da ba a ba ka ba. Idan an nemi wani harshe ba Hausa ba, ka fassara takunkuman (headings) da sauran rubutun zuwa harshen, amma ka tsaya a tsarin guda.
+
 
 ${gxBookPrompt(ctx, (state.bookKeys || []).filter(k => k !== "lamiri"))}`;
     }
@@ -1704,7 +1786,19 @@ ${takhtiSummary}`;
     }
 
     function chatFormatAi(text) {
-      return escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-300 font-bold">$1</strong>');
+      const inl = t => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, '<strong class="text-amber-300 font-bold">$1</strong>');
+      return String(text || "").replace(/\r/g, "").split("\n").map(raw => {
+        const l = raw.trim();
+        if (!l) return '<div style="height:.5rem"></div>';
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(l)) return '<div class="my-2 border-t border-amber-500/25"></div>';
+        let m = l.match(/^#{1,4}\s*(.+)$/);
+        if (m) return `<div class="mt-2 mb-0.5 text-[13px] font-extrabold text-amber-300">${inl(m[1].replace(/\*\*/g, ""))}</div>`;
+        m = l.match(/^[-*•]\s+(.+)$/);
+        if (m) return `<div class="pl-4 -indent-3">• ${inl(m[1])}</div>`;
+        m = l.match(/^(\d+)[.)]\s+(.+)$/);
+        if (m) return `<div class="pl-5 -indent-4">${m[1]}. ${inl(m[2])}</div>`;
+        return `<div>${inl(l)}</div>`;
+      }).join("");
     }
 
     function renderChat(scrollEnd) {
@@ -1878,6 +1972,28 @@ ${takhtiSummary}`;
       const inp = document.getElementById("gemini-api-key-input");
       inp.type = inp.type === "password" ? "text" : "password";
     }
+
+
+    async function pasteApiKey(silent) {
+      try {
+        const t = ((await navigator.clipboard.readText()) || "").trim();
+        if (/^AIza[0-9A-Za-z_\-]{20,}$/.test(t)) {
+          document.getElementById("gemini-api-key-input").value = t;
+          if (!silent) showToast("An manna key. Danna 'Ajiye API Key'.");
+          return true;
+        }
+        if (!silent) showToast("Abin da ka kwafa ba ya kama da Gemini key (yana farawa da AIza...).");
+      } catch (e) {
+        if (!silent) showToast("Wayarka ba ta ba da damar manna kai-tsaye ba. Ka manna da hannu a akwatin.");
+      }
+      return false;
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      const inp = document.getElementById("gemini-api-key-input");
+      const modal = inp && inp.closest(".fixed, [id*=modal]");
+      if (inp && !inp.value && inp.offsetParent !== null) pasteApiKey(true);
+    });
 
     function saveApiKey() {
       const val = document.getElementById("gemini-api-key-input").value.trim();
@@ -2938,6 +3054,8 @@ if (GX_CLOUD) {
     if (/Invalid login credentials/i.test(m)) return gxT3("Email ko password ba daidai ba ne.", "Email or password is incorrect.", "البريد أو كلمة المرور غير صحيحة.");
     if (/already registered|already been registered/i.test(m)) return gxT3("An riga an yi rajista da wannan email.", "This email is already registered.", "هذا البريد مسجّل مسبقًا.");
     if (/Email not confirmed/i.test(m)) return gxT3("Ka tabbatar da email ɗinka tukuna (duba akwatin saƙonka).", "Please confirm your email first (check your inbox).", "أكّد بريدك الإلكتروني أولًا (راجع صندوق الوارد).");
+    if (/Could not find the function|schema cache|PGRST202|function .* does not exist/i.test(m) || (e && e.status === 404 && /rpc/i.test(m)))
+      return "Aikin SQL bai nan a Supabase: ka gudanar da geomancy_plans.sql a SQL Editor, sannan ka sake gwadawa. (" + m.slice(0, 120) + ")";
     if (/forbidden|not_admin|permission denied/i.test(m)) return gxT3("Ba ka da izini.", "You are not allowed to do this.", "غير مسموح لك بذلك.");
     if (/session_expired|JWT|not authenticated|unauthenticated/i.test(m)) return gxT3("Zaman shiga ya ƙare. Sake shiga.", "Your session expired. Please sign in again.", "انتهت الجلسة. سجّل الدخول من جديد.");
     return m || gxT3("Kuskure ya faru.", "Something went wrong.", "حدث خطأ.");
@@ -3279,6 +3397,7 @@ if (GX_CLOUD) {
     window.gxOpenCredits();
   };
   window.gxCloud.chatNotice = () => {
+    if (window.gxCloud.lastErr) return `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs">⚠️ Ba a cire credit ba: ${escapeHtml(window.gxCloud.lastErr)}</div>`;
     if (!ME || unlimited() || credits() >= cost()) return "";
     return `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-100 space-y-2">
       <div>${gxT3(`Credit ɗinka ya kare (${credits()}). Kowace tambaya tana ɗaukar credit ${cost()}.`, `You are out of credits (${credits()}). Each question costs ${cost()}.`, `نفد رصيدك (${credits()}). كل سؤال يخصم ${cost()}.`)}</div>
@@ -3288,8 +3407,13 @@ if (GX_CLOUD) {
   // Ana kiran wannan bayan AI ya ba da amsa (idan AI ya kasa, ba a cire credit)
   window.gxCloud.charge = async () => {
     let r;
-    try { r = await sb.rpc("gx_charge"); }
-    catch (e) { showToast(errText(e)); return; }
+    try { r = await sb.rpc("gx_charge"); window.gxCloud.lastErr = ""; }
+    catch (e) {
+      window.gxCloud.lastErr = errText(e) + (e && (e.status === 404 || /gx_charge|schema cache|not find/i.test(String(e.message || e))) ? " — ba a ɗora geomancy_plans.sql a Supabase ba tukuna" : "");
+      showToast("Ba a iya cire credit ba: " + window.gxCloud.lastErr);
+      try { if (state.currentScreen === 3) renderChat(false); } catch (_) {}
+      return;
+    }
     if (!r || !r.ok) {
       try { await loadState(); } catch (e) {}
       if (ME && ME.profile.is_blocked) showBlocked();
@@ -3405,7 +3529,7 @@ if (GX_CLOUD) {
       showToast(on ? "An buɗe masa amfani dindindin." : "An janye amfani dindindin.");
       gxCloseSheet(); adminUsers();
       if (ME && id === ME.profile.id) { await loadState(); refreshUI(); }
-    } catch (e) { showToast(errText(e)); }
+    } catch (e) { showToast(errText(e)); alert("Ba a yi aikin ba:\n" + errText(e)); }
   };
 
   async function afterAccessChange(id) {
@@ -3420,7 +3544,7 @@ if (GX_CLOUD) {
       adminLog(id, "grant_months", label);
       showToast("An ba shi " + label + ".");
       await afterAccessChange(id);
-    } catch (e) { showToast(errText(e)); }
+    } catch (e) { showToast(errText(e)); alert("Ba a yi aikin ba:\n" + errText(e)); }
   };
   window.adminEndPlan = async function (id) {
     if (!confirm("A soke duk sauran lokacinsa (har da wanda ya biya)?")) return;
@@ -3429,7 +3553,7 @@ if (GX_CLOUD) {
       adminLog(id, "end_plan", null);
       showToast("An soke tsarin watansa.");
       await afterAccessChange(id);
-    } catch (e) { showToast(errText(e)); }
+    } catch (e) { showToast(errText(e)); alert("Ba a yi aikin ba:\n" + errText(e)); }
   };
 
   async function adminUsers(search, more) {
