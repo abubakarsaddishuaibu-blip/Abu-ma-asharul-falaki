@@ -1502,6 +1502,7 @@ const open = Boolean(state.muddaOpen);
         const p = ev(e);
         others.forEach(o => {
           const q = ev(o);
+          { const so = gxOpenNames(p).filter(x => gxOpenNames(q).includes(x)); out.push(`  · Budaddun unsurai da ${lab(e)} da ${lab(o)} suka haɗu a kai: ${so.length ? so.join(", ") + " (mumazaja idan ɗaya ne a bude a duka biyun; mafi ƙarfi idan Nari ne)" : "babu"}`); }
           out.push(`  · ${lab(e)} da ${lab(o)}: dabi'a ${p.element === q.element ? "ɗaya ce ✔ (" + GX_EL_HA[p.element] + ")" : "daban ✘ (" + GX_EL_HA[p.element] + " / " + GX_EL_HA[q.element] + ")"}; siffa ${p.id === q.id ? "ɗaya ce ✔" : "daban ✘"}`);
         });
       };
@@ -1524,8 +1525,11 @@ const open = Boolean(state.muddaOpen);
         }
         case "saki": show(6); show(7); show([6, 7], "idan aka haifa 6 da 7"); cmp([6, 7], [6, 7]);
           out.push(`  · Idan dukan 6 da 7 siffa ɗaya ne: ${T[5].figure.id === T[6].figure.id ? "Ee (haifarsu ita ce Jama'a)" : "A'a"}`); break;
-        case "shari": [1, 3, 13, 7, 9, 14, 10, 15].forEach(n => show(n)); cmp(15, [13, 14]); break;
-        case "soyayya": show([1, 5], "zuciyar namiji (1+5)"); show([3, 11], "zuciyar mace (3+11)"); break;
+        case "shari": [1, 3, 13, 7, 9, 14, 10, 15].forEach(n => show(n)); cmp(15, [13, 14]); cmp(10, [1, 7]); out.push(`- Ittisalin gida 3 da dali'i: gida 3 yana bayyana a gidaje ${gxWhere(T, T[2].figure).join(", ")}`); break;
+        case "soyayya": show([1, 5], "zuciyar namiji (1+5)"); show([3, 11], "zuciyar mace (3+11)");
+          { const hw = T.filter(h => h.figure.element === "hawai"); if (hw.length) { let f = hw[0].figure; hw.slice(1).forEach(h => { f = gxHaifa(f, h.figure); }); const g = gxHaifa(f, T[2].figure);
+            out.push(`- Hanya ta biyu: taurari masu dabi'ar Hawa'i a kasar (${hw.map(h => "gida " + h.houseNumber + " " + h.figure.name).join(", ")}) a haifa su duka ɗaya bayan ɗaya = ${gxFigTxt(f)}; sannan a haifa da gida 3 = ${gxFigTxt(g)} → dabi'ar soyayyar = ${GX_EL_HA[g.element]}`); } else out.push("- Hanya ta biyu: babu tauraron Hawa'i a kasar"); }
+          break;
         case "gaskiya": {
           const cls = f => GX_TRUTH.gaskiya.includes(f.id) ? "MAI GASKIYA" : GX_TRUTH.biyu.includes(f.id) ? "MAI HARCE BIYU" : "MAƘARYACI";
           const a = ev([5, { own: 5 }]), b = ev([12, { own: 12 }]);
@@ -1540,7 +1544,8 @@ const open = Boolean(state.muddaOpen);
           out.push(`- Mayalil autadu (gida 2,5,8,11; an ɗauka) → ɗansu na ƙarshe: ${gxFigTxt(ma)} → darajar nan gaba ≈ ${pc(ma)}`);
           break;
         }
-        case "lafiyaruhi": tafiyaList([6], "tafiyar 6"); tafiyaList([8], "tafiyar 8"); tafiyaList([12], "tafiyar 12"); tafiyaList([14], "tafiyar 14"); break;
+        case "lafiyaruhi": { const l6 = T.filter(h => gxTafiyaStar(h.houseNumber, h.figure) === 6); if (l6.length === 1) { const f = gxHaifa(l6[0].figure, D); out.push(`- Tauraro ɗaya ne mai tafiyar 6 (${l6[0].figure.name}); idan aka haifa da dali'i = ${gxFigTxt(f)}`); } }
+          tafiyaList([6], "tafiyar 6"); tafiyaList([8], "tafiyar 8"); tafiyaList([12], "tafiyar 12"); tafiyaList([14], "tafiyar 14"); break;
         case "sata":
           show(1, "wanda aka yi wa sata"); show(6, "barawo"); show(2, "abin da aka sata");
           where(6, "adadin maimaituwa = yawan barayi; gidajen da ya maimaita suna nuna wane ne"); where(2, "inda abin yake / ko zai dawo");
@@ -1582,7 +1587,10 @@ const open = Boolean(state.muddaOpen);
           show(10); show(11); show(5); break;
         }
         case "kama": [12, 14, 8, 6].forEach(n => show([n, { own: n }], `gida ${n} + me gidansa (${{ 12: "alkali", 14: "jami'an tsaro", 8: "sarki/gwamnati", 6: "masu garkuwa/barayi" }[n]})`)); break;
-        case "taska": show(4, "gida 4"); out.push("- (Hukuncin yana buƙatar turabin turabi na kasar da gida 4: ka bi bayanin littafi a sama)"); break;
+        case "taska": { show(4, "gida 4");
+          const tr = [4, 8, 12, 16].map(n => T[n - 1].figure); let f = tr[0]; tr.slice(1).forEach(x => { f = gxHaifa(f, x); });
+          out.push(`- Turabin turabi (Turabi na dukkan layuka 4: gida 4,8,12,16 an haifa su) = ${gxFigTxt(f)}`);
+          out.push(`- A haifa da gida 4 = ${gxFigTxt(gxHaifa(f, T[3].figure))}`); break; }
         case "tafiya": [1, 7, 9, 4, 15].forEach(n => show(n, { 1: "inda mutum yake", 7: "inda zai je", 9: "hanya", 4: "masauki", 15: "dawowa" }[n])); break;
         case "riba": show([2, 8], "gida 2 + gida 8"); cmp([2, 8], [2, 8]); break;
         case "noma": { show(["D", 4]); show([["D", 4], 2], "ɗansu + gida 2 → wannan ne ke bayyana noman/kiwon da ya dace"); break; }
@@ -1662,6 +1670,7 @@ const open = Boolean(state.muddaOpen);
       lines.push("");
       lines.push("JERIN DUKKAN HUKUNCE-HUKUNCEN LITTAFI (kowace tambaya tana da hukuncinta; ka zaɓi wanda ya fi dacewa):");
       GX_BOOK.kb.forEach(e => lines.push(`- ${e.no}: ${e.t}`));
+      lines.push("DOKA TA FARKO (HUKUNCI DAGA HAƊIN TAURARI KAWAI): idan hukuncin littafi ya shafi tambayar, ka aiwatar da duk haɗe-haɗen (haifa/buge) da littafin ya umarta, daidai yadda aka lissafa maka a ƙasa, kowanne mataki da sakamakonsa. Sannan ka fitar da amsa kai tsaye daga tauraron da ya fito a ƙarshen haɗin (misali sa'idi = e, nahisi = a'a, mumtajizi = rabi-rabi, ko ma'anar tauraron kamar yadda littafi ya ce). HUKUNCIN KARSHE ZAI DOGARA NE A KAN SAKAMAKON HAƊIN KAWAI. An hana ka bayar da hukunci da ya saɓa wa sakamakon haɗin, ko ka kawo ra'ayinka ko hukunci daga wani wuri wanda bai fito daga haɗin ba, ko ka kawo \"amma\" da ke sauya amsa. Idan sakamakon haɗin ya ce a'a, ka ce a'a; idan ya ce e, ka ce e. Idan hukunci fiye da ɗaya sun shafi tambayar, ka haɗa sakamakonsu kuma ka faɗi duk wanda ya fi rinjaye, ba tare da saɓani ba.");
       lines.push("MUHIMMI: kowace irin tambaya aka yi maka, dole ka fitar da hukunci a fili (e/a'a/mai yiwuwa, da dalili) ta hanyar hukuncin littafi mafi kusa da ita. Kada ka ce 'ba a ba ni rubutun hukuncin ba' ko ka ƙi yin hukunci. Idan tambayar ta haɗa abubuwa biyu ko fiye, ka yi amfani da hukunce-hukunce fiye da ɗaya. Idan babu hukunci kai tsaye, ka yi amfani da mafi kusa da shi, kuma ka bayyana wanne ka zaɓa da dalilin zaɓin.");
       const all = !keys.length;
       if (all) keys = GX_BOOK.kb.map(e => e.k).filter(k => k !== "lamiri" && k !== "sunan2");   // ba a gane nau'i ba: an ba da littafi gaba ɗaya
@@ -3096,6 +3105,12 @@ if (GX_CLOUD) {
     if (/Invalid login credentials/i.test(m)) return gxT3("Email ko password ba daidai ba ne.", "Email or password is incorrect.", "البريد أو كلمة المرور غير صحيحة.");
     if (/already registered|already been registered/i.test(m)) return gxT3("An riga an yi rajista da wannan email.", "This email is already registered.", "هذا البريد مسجّل مسبقًا.");
     if (/Email not confirmed/i.test(m)) return gxT3("Ka tabbatar da email ɗinka tukuna (duba akwatin saƙonka).", "Please confirm your email first (check your inbox).", "أكّد بريدك الإلكتروني أولًا (راجع صندوق الوارد).");
+    if (e && e.status === 404 && /function was not found|NOT_FOUND/i.test(m))
+      return "Edge Function ɗin biyan kuɗi (gx-paystack) bai nan a Supabase. Ka ɗora shi (Edge Functions → Deploy new function → suna: gx-paystack).";
+    if (e && e.status === 401 && /jwt|authorization|not authenticated/i.test(m))
+      return "Supabase ya ƙi sahihancin shiga (Invalid JWT). A Edge Function gx-paystack ka kashe 'Verify JWT' (Function settings), sannan ka sake Deploy. Ko ka fita ka sake shiga manhajar. (" + m.slice(0, 80) + ")";
+    if (e && e.status >= 500 && /boot|worker|import|module|runtime/i.test(m))
+      return "Edge Function gx-paystack ya kasa tashi (kuskuren lamba/import): " + m.slice(0, 140);
     if (/Could not find the function|schema cache|PGRST202|function .* does not exist/i.test(m) || (e && e.status === 404 && /rpc/i.test(m)))
       return "Aikin SQL bai nan a Supabase: ka gudanar da geomancy_plans.sql a SQL Editor, sannan ka sake gwadawa. (" + m.slice(0, 120) + ")";
     if (/forbidden|not_admin|permission denied/i.test(m)) return gxT3("Ba ka da izini.", "You are not allowed to do this.", "غير مسموح لك بذلك.");
@@ -3415,8 +3430,9 @@ if (GX_CLOUD) {
     try {
       showToast(gxT3("Ana buɗe shafin biya…", "Opening the payment page…", "جارٍ فتح صفحة الدفع…"));
       const r = await sb.fn(GX_CFG.PAYSTACK_FN, { action: "init", item, callback_url: location.origin + location.pathname });
+      if (!r || !r.authorization_url) throw new Error((r && r.message) || "Paystack bai mayar da shafin biya ba");
       location.href = r.authorization_url;
-    } catch (e) { showToast(errText(e)); }
+    } catch (e) { showToast(errText(e)); alert("Ba a buɗe shafin biya ba:\n" + errText(e)); }
   };
   async function checkPaymentReturn() {
     const q = new URLSearchParams(location.search);
