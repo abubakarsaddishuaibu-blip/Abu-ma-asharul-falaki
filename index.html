@@ -3290,6 +3290,13 @@ if (GX_CLOUD) {
       "Ana adana rajistarka a amintaccen wuri. Ba a aika tambayoyinka ko amsoshin AI zuwa uwar garke ba; tarihin ka yana cikin wayarka kaɗai.",
       "Your account is stored securely. Your questions and the AI's answers are not sent to the server; your history stays on your phone only.",
       "يُحفظ حسابك في مكان آمن. لا تُرسل أسئلتك أو إجابات الذكاء الاصطناعي إلى الخادم؛ وسجلّك يبقى على هاتفك فقط.");
+    { const body = gxEl("auth-body");
+      if (body && !body.querySelector("#gx-google-btn")) body.insertAdjacentHTML("afterbegin", `
+        <button type="button" id="gx-google-btn" onclick="gxGoogleSignIn()" class="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl bg-white text-slate-900 font-extrabold text-sm shadow-lg active:scale-[.98]">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.8-9.9 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.7l-7.3-5.7c-2 1.4-4.7 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span>${gxT3("Ci gaba da Google", "Continue with Google", "المتابعة عبر Google")}</span>
+        </button>
+        <div class="flex items-center gap-3 my-3 text-[10px] font-bold text-slate-500"><div class="flex-1 h-px bg-white/10"></div>${gxT3("KO", "OR", "أو")}<div class="flex-1 h-px bg-white/10"></div></div>`); }
     if (gxAuthMode === "login") {
       const lab = document.querySelector('#auth-body label[for="login-id"]'); if (lab) lab.textContent = "Email";
       const inp = gxEl("login-id"); if (inp) inp.placeholder = "email";
@@ -3311,6 +3318,38 @@ if (GX_CLOUD) {
     } catch (e) { box.textContent = errText(e); box.classList.remove("hidden"); }
   };
 
+  window.gxGoogleSignIn = function () {
+    const back = location.origin + location.pathname;
+    location.href = BASE + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(back);
+  };
+  async function handleOAuth() {
+    const h = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    const q = new URLSearchParams(location.search || "");
+    const err = h.get("error_description") || q.get("error_description");
+    if (err && (h.get("error") || q.get("error"))) {
+      history.replaceState(null, "", location.pathname);
+      gxShowAuth("login"); const b = gxEl("auth-error");
+      if (b) { b.textContent = gxT3("Shiga da Google bai yi nasara ba: ", "Google sign-in failed: ", "فشل الدخول عبر Google: ") + decodeURIComponent(err.replace(/\+/g, " ")); b.classList.remove("hidden"); }
+      return true;
+    }
+    if (!h.get("access_token") || h.get("type") === "recovery") return false;
+    const tok = h.get("access_token");
+    history.replaceState(null, "", location.pathname + location.search);
+    try {
+      const user = await sb.req("/auth/v1/user", { token: tok });
+      sb.save(sb.norm({ access_token: tok, refresh_token: h.get("refresh_token"), expires_in: Number(h.get("expires_in") || 3600), expires_at: Number(h.get("expires_at") || 0) || undefined, user }));
+      // Sabon mai shiga da Google (an buɗe asusu cikin mintuna 15): a ba shi alamar GEOMANCY don kyautar credit 8
+      const meta = (user && user.user_metadata) || {};
+      if (user && !meta.app && user.created_at && Date.now() - new Date(user.created_at).getTime() < 15 * 60000) {
+        try { await sb.req("/auth/v1/user", { method: "PUT", body: { data: { app: "geomancy" } } }); } catch (e) {}
+      }
+      await afterLogin(true);
+    } catch (e) {
+      sb.save(null); gxShowAuth("login");
+      const b = gxEl("auth-error"); if (b) { b.textContent = errText(e); b.classList.remove("hidden"); }
+    }
+    return true;
+  }
   async function handleRecovery() {
     const h = new URLSearchParams((location.hash || "").replace(/^#/, ""));
     if (h.get("type") !== "recovery" || !h.get("access_token")) return false;
@@ -3834,6 +3873,7 @@ if (GX_CLOUD) {
   }
   window.addEventListener("DOMContentLoaded", async () => {
     rebuildMenu();
+    if (await handleOAuth()) return;
     if (await handleRecovery()) return;
     if (!sb.session) { gxShowAuth("login"); return; }
     try { await afterLoginQuiet(); } catch (e) {
