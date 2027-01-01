@@ -1938,11 +1938,61 @@ ${takhtiSummary}`;
       if (state.chat.length) requestAiReply();
     }
 
+    /* ===== TALLA (AdMob ta Kodular) =====
+       A cikin APK na Kodular, shafin yana aika "GX_SHOW_AD" ta AppInventor.setWebViewString.
+       Kodular yana nuna Interstitial; idan an rufe (ko ya kasa lodawa) sai ya kira: javascript:gxAdDone()
+       A waje da APK (browser) babu talla. Masu wata/dindindin ba sa ganin talla. */
+    let gxAdResolve = null;
+    window.gxAdDone = function () { if (gxAdResolve) { const r = gxAdResolve; gxAdResolve = null; r(true); } };
+    function gxAdAvailable() {
+      try { return Boolean(window.AppInventor && typeof window.AppInventor.setWebViewString === "function"); } catch (e) { return false; }
+    }
+    function gxShowAd() {
+      try { if (window.gxCloud && window.gxCloud.enabled && window.gxCloud.isUnlimited && window.gxCloud.isUnlimited()) return Promise.resolve(false); } catch (e) {}
+      if (!gxAdAvailable()) return Promise.resolve(false);
+      return new Promise(resolve => {
+        const L = (ha, en, ar) => (typeof gxT3 === "function" ? gxT3(ha, en, ar) : ha);
+        const ov = document.createElement("div");
+        ov.id = "gx-ad-gate";
+        ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.88);display:flex;align-items:center;justify-content:center;padding:20px";
+        ov.innerHTML = `<div style="max-width:340px;width:100%;text-align:center;background:#0f172a;border:1px solid rgba(251,191,36,.4);border-radius:20px;padding:22px">
+          <div style="font-size:34px">🎬</div>
+          <div style="color:#fde68a;font-weight:900;font-size:16px;margin:8px 0 4px">${L("Kalli bidiyo kafin fassara", "Watch a video before your reading", "شاهد فيديو قبل التفسير")}</div>
+          <div style="color:#cbd5e1;font-size:12px;margin-bottom:14px">${L("Taɓa maɓallin, ka kalli bidiyon har ƙarshe, sannan za a nuna maka fassara.", "Tap the button, watch the video to the end, then your reading will be shown.", "اضغط الزر وشاهد الفيديو حتى النهاية ثم يظهر التفسير.")}</div>
+          <button id="gx-ad-go" style="width:100%;padding:12px;border-radius:12px;border:0;background:linear-gradient(90deg,#f59e0b,#d97706);color:#0b1020;font-weight:900;font-size:14px">▶ ${L("Taɓa ka kalli bidiyo", "Tap to watch the video", "اضغط لمشاهدة الفيديو")}</button>
+        </div>`;
+        document.body.appendChild(ov);
+        let t = null;
+        gxAdResolve = v => { clearTimeout(t); ov.remove(); resolve(v); };
+        ov.querySelector("#gx-ad-go").onclick = function () {
+          this.disabled = true; this.style.opacity = ".6"; this.textContent = L("Ana nuna bidiyo…", "Loading video…", "جارٍ عرض الفيديو…");
+          t = setTimeout(() => { if (gxAdResolve) { const r = gxAdResolve; gxAdResolve = null; r(false); } }, 60000);   // idan Kodular bai amsa ba
+          try { window.AppInventor.setWebViewString("GX_SHOW_AD"); } catch (e) { if (gxAdResolve) { const r = gxAdResolve; gxAdResolve = null; r(false); } }
+        };
+      });
+    }
+    window.gxAdCancel = function () { if (gxAdResolve) { const r = gxAdResolve; gxAdResolve = null; r(false); } };
+
+    /* Talla ta ladan credit (Rewarded): shafi yana aika "GX_SHOW_REWARD"; Kodular yana nuna talla;
+       idan an kalla har ƙarshe yana kira javascript:gxRewardDone(true), idan ta kasa ko an rufe da wuri: gxRewardDone(false) */
+    let gxRewardResolve = null;
+    window.gxRewardDone = function (ok) { if (gxRewardResolve) { const r = gxRewardResolve; gxRewardResolve = null; r(ok !== false && ok !== "false"); } };
+    window.gxAdAvailable = gxAdAvailable;
+    window.gxWatchRewardAd = function () {
+      if (!gxAdAvailable()) return Promise.resolve(null);       // ba a cikin APK ba
+      return new Promise(resolve => {
+        const t = setTimeout(() => { if (gxRewardResolve) { gxRewardResolve = null; resolve(false); } }, 120000);
+        gxRewardResolve = v => { clearTimeout(t); resolve(v); };
+        try { window.AppInventor.setWebViewString("GX_SHOW_REWARD"); } catch (e) { clearTimeout(t); gxRewardResolve = null; resolve(false); }
+      });
+    };
+
     async function requestAiReply() {
       if (state.isAiLoading) return;
       const ctx = getTakhtiPayloadData();
       state.isAiLoading = true;
       renderChat(true);
+      const adPromise = gxShowAd();     // talla tana fitowa yayin da AI yake tunani
       try {
         const body = JSON.stringify({
           systemInstruction: { parts: [{ text: chatSystemPrompt(ctx) }] },
@@ -1970,11 +2020,13 @@ ${takhtiSummary}`;
         }
         const aiText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
         if (!aiText) throw new Error("Ba a samu amsa daga AI ba. Sake gwadawa.");
+        await adPromise;                // a jira talla ta ƙare kafin a nuna amsa
         state.chat.push({ role: "ai", text: aiText, topics: (state.bookKeys || []).slice(), auto: state.topic === "auto" });
         if (window.gxCloud && window.gxCloud.enabled) { try { await window.gxCloud.charge(); } catch (e) {} }
         state.lastAiInterpretationText = aiText;
       } catch (err) {
         state.chat.push({ role: "error", text: err.message });
+        window.gxAdCancel();
       } finally {
         state.isAiLoading = false;
         renderChat(true);
@@ -3435,7 +3487,7 @@ if (GX_CLOUD) {
         <div class="text-[11px] text-slate-300 mt-1">${status}</div>
       </div>`;
     if (ACCESS.lifetime) { body.innerHTML = head; return; }   // babu bukatar ya sake biya
-    body.innerHTML = head + `
+    body.innerHTML = head + gxRewardBox() + `
       <h4 class="text-xs font-extrabold text-amber-300 mb-2">${gxT3("Saya Credit", "Buy Credits", "شراء رصيد")}</h4>
       <div class="space-y-2 mb-4">${pk}</div>
       <h4 class="text-xs font-extrabold text-amber-300 mb-2">${gxT3("Tsarin Wata (ba sai da credit ba)", "Subscriptions (no credits needed)", "الاشتراكات (دون رصيد)")}</h4>
@@ -3479,6 +3531,42 @@ if (GX_CLOUD) {
   }
 
   // ---------- Credit: cirewa (bayan AI ya amsa) ----------
+  window.gxCloud.isUnlimited = () => unlimited();
+  let watching = false;
+  window.gxWatchForCredit = async function () {
+    if (!ME || watching) return;
+    if (!window.gxAdAvailable || !window.gxAdAvailable()) {
+      showToast(gxT3("Kallon talla don credit yana aiki a cikin manhajar APK kawai.", "Watching ads for credits works in the mobile app only.", "المشاهدة مقابل الرصيد تعمل في تطبيق الجوال فقط."));
+      return;
+    }
+    watching = true; renderCredits();
+    try {
+      const ok = await window.gxWatchRewardAd();
+      if (!ok) { showToast(gxT3("Ba a kammala kallon talla ba, don haka ba a ba ka credit ba.", "The ad was not completed, so no credit was given.", "لم تكتمل المشاهدة فلم يُمنح رصيد.")); return; }
+      const r = await sb.rpc("gx_ad_reward", {});
+      if (r && r.ok) {
+        showToast(gxT3(`✅ An ƙara maka credit ${r.added}. Credit ɗinka: ${r.credits}`, `✅ +${r.added} credit. Balance: ${r.credits}`, `✅ +${r.added} رصيد. رصيدك: ${r.credits}`));
+      } else {
+        const why = r && r.reason;
+        showToast(why === "cap" ? gxT3(`Ka kai iyakar talla ta yau (${r.cap}). Ka sake gwadawa gobe.`, `Daily ad limit reached (${r.cap}). Try again tomorrow.`, `بلغت حد اليوم (${r.cap}). حاول غدًا.`)
+          : why === "tooFast" ? gxT3("Ka dakata ɗan lokaci kafin talla ta gaba.", "Wait a moment before the next ad.", "انتظر قليلًا قبل الإعلان التالي.")
+          : gxT3("Ba a iya ba da credit ba yanzu.", "Could not give the credit right now.", "تعذّر منح الرصيد الآن."));
+      }
+    } catch (e) {
+      showToast(errText(e));
+    } finally {
+      watching = false;
+      try { await loadState(); } catch (e) {}
+      refreshUI();
+      if (gxEl("sheet-title") && gxEl("sheet-title").dataset.kind === "credits") renderCredits();
+    }
+  };
+  const gxRewardBox = () => unlimited() ? "" : `
+      <div class="mb-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/35">
+        <div class="text-xs font-extrabold text-emerald-300 mb-1">🎁 ${gxT3("Credit kyauta ta kallon talla", "Free credits by watching ads", "رصيد مجاني بمشاهدة إعلان")}</div>
+        <div class="text-[11px] text-slate-300 mb-2">${gxT3("Kowace talla da ka kalla har ƙarshe: credit 1 kyauta (har 20 a rana).", "Each ad watched to the end: 1 free credit (up to 20 per day).", "كل إعلان تشاهده للنهاية: رصيد مجاني (حتى 20 يوميًا).")}</div>
+        <button type="button" onclick="gxWatchForCredit()" ${watching ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-black text-sm disabled:opacity-60">${watching ? gxT3("Ana nuna talla…", "Showing ad…", "جارٍ عرض الإعلان…") : gxT3("▶ Kalli talla ka sami credit 1", "▶ Watch an ad for 1 credit", "▶ شاهد إعلانًا مقابل رصيد")}</button>
+      </div>`;
   window.gxCloud.canAsk = () => Boolean(ME && ME.profile && !ME.profile.is_blocked && (unlimited() || credits() >= cost()));
   window.gxCloud.needCredits = () => {
     showToast(gxT3(`Credit ɗinka bai isa ba. Kowace tambaya credit ${cost()}.`, `Not enough credits. Each question costs ${cost()}.`, `الرصيد غير كافٍ. كل سؤال يخصم ${cost()}.`));
@@ -3490,6 +3578,7 @@ if (GX_CLOUD) {
     return `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-100 space-y-2">
       <div>${gxT3(`Credit ɗinka ya kare (${credits()}). Kowace tambaya tana ɗaukar credit ${cost()}.`, `You are out of credits (${credits()}). Each question costs ${cost()}.`, `نفد رصيدك (${credits()}). كل سؤال يخصم ${cost()}.`)}</div>
       <button type="button" onclick="gxOpenCredits()" class="px-3 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 font-bold text-xs">${gxT3("Saya Credit", "Buy Credits", "شراء رصيد")}</button>
+      <button type="button" onclick="gxWatchForCredit()" class="px-3 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-100 font-bold text-xs">🎁 ${gxT3("Kalli talla ka sami credit", "Watch an ad for a credit", "شاهد إعلانًا مقابل رصيد")}</button>
     </div>`;
   };
   // Ana kiran wannan bayan AI ya ba da amsa (idan AI ya kasa, ba a cire credit)
